@@ -18,23 +18,32 @@ cp .env.example .env      # 값 채운 뒤
 Google Cloud Console에서 OAuth 클라이언트를 만들고 승인된 리디렉션 URI에
 `http://localhost:8080/login/oauth2/code/google` 를 등록해야 합니다.
 
-## 구현 범위 (MVP)
+## 구현 범위
 
-- **인증**: `/oauth2/authorization/google` 로 로그인 시작 → 성공 시 `OAUTH_REDIRECT_URL`로
-  `accessToken`/`refreshToken` 쿼리파라미터와 함께 리다이렉트. `/api/auth/refresh`로 재발급(회전),
-  `/api/auth/logout`으로 폐기.
-- **플레어**: `GET /api/flares`(bounding box 옵션) / `GET /api/flares/{id}` 는 비로그인도 조회 가능
-  (라스에 플레어처럼 표시되어야 하므로). `POST /api/flares` 는 로그인 필요.
-  생성 즉시 Redis pub/sub → 모든 서버 인스턴스의 `/topic/flares` 구독자에게 실시간 브로드캐스트.
-- **지역 구독**: `POST/GET/DELETE /api/subscriptions` — 사용자가 관심 지역(중심좌표+반경)을 등록하면,
-  그 반경 안에서 플레어가 생성될 때 `notifications` 테이블에 알림이 쌓입니다(폴링용 `GET /api/notifications`).
-- **플레어 채팅방**: `GET/POST(WS) /api/flares/{id}/chat` — 로그인 사용자만 접근 가능하고,
-  `earth.chat.min-level-to-join` 설정값 이상 레벨만 메시지 전송 가능(기본값 1 = 로그인만 되어 있으면 가능).
-  레벨/EXP 상세 정책은 확정되면 `User.level`을 갱신하는 서비스만 추가하면 됩니다.
+| 영역 | 주요 API | 비고 |
+| --- | --- | --- |
+| 인증 | `/oauth2/authorization/google`, `POST /api/auth/refresh`, `POST /api/auth/logout` | OIDC `openid`만 요청해 계정 ID(`sub`)만 받음(D-16). refresh는 회전·폐기 |
+| 사용자 | `GET /api/users/me`, `PATCH /api/users/me/nickname`, `PUT·DELETE /api/users/me/blocks/{userId}` | 비슷한 이름 사칭 방지, 30일에 한 번 변경(D-17). 차단(D-13) |
+| 플레어 | `GET /api/flares`(bbox), `GET·PUT·DELETE /api/flares/{id}`, `POST /api/flares` | 비로그인은 접속 국가 밖이면 위치만(D-8). 시간당 5건(D-3) |
+| 사실 확인 | `POST·DELETE /api/flares/{id}/confirm?kind=` | SEEN·ENDED·DISPUTED 한 사람 한 표(D-20) |
+| 신고·검열 | `POST /api/flares/{id}/report`, `/api/admin/flares/**`(ADMIN) | 3명 신고 시 자동 가림, 운영자 복구·삭제(D-24) |
+| 채팅 | `GET /api/flares/{id}/chat`, STOMP `/app/chat.{id}.send` | 로그인 필요, 분당 20건·같은 내용 제한 |
+| 지구본 | `GET /api/globe/clouds`, `GET /api/globe/quakes`, `GET /api/geo/me` | 실시간 구름 합성, 지진(기상청·USGS) |
+| 지역 구독 | `POST·GET·DELETE /api/subscriptions`, `GET /api/notifications` | 알림은 폴링 |
+| 로그 수집 | `POST /api/client-events` | 브라우저 오류·행동 → Loki(D-15) |
+
+**스케줄러**(`scheduler/`): 플레어 만료(30초) · 경험치 정산(1분) · 실시간 구름(10분) · 서울 돌발(10분) ·
+기상청 지진(1분) · USGS 지진(2분) · 파리 행사(1시간) · 화산(6시간) · 스키장(매일 00:05 KST).
+
+**실시간 토픽**: `/topic/flares`(로그인), `/topic/flares.public`(위치만), `/topic/flares.country.{CC}`,
+`/topic/chat.{flareId}`. 모두 Redis pub/sub을 거쳐 커밋된 뒤에만 나간다(D-1).
+
+**테스트**: `./gradlew test`는 Testcontainers로 실제 PostgreSQL(PostGIS)·Redis를 띄운다(docker 필요).
+동시성(등록 한도·공감·정산·신고), 실시간 공개 범위, 외부 동기화 중복 방지를 포함한다.
 
 ## 다음 단계 (미구현)
 
-- 레벨업 시 EXP 지급 트리거(출석/플레어 생성/댓글 등) — 정책 미정
-- 구독 알림의 실시간 푸시(현재는 폴링). STOMP user destination + 로그인 세션 매핑 추가 필요
-- 플레어 만료/자동 종료 스케줄러
-- Testcontainers 기반 통합 테스트
+- 레벨 구간(경험치는 정산되지만 레벨은 아직 고정)
+- 구독 알림의 실시간 푸시, 공간 인덱스 기반 구독 조회
+- 아웃박스 패턴(커밋 후 발행 실패 시 유실)
+- 운영자 화면

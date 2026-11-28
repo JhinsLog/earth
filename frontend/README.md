@@ -1,13 +1,15 @@
 # Earth Frontend
 
-'Earth' — 전 세계 실시간 플레어 공유 서비스의 웹 프론트엔드 (MVP).
+'Earth' — 전 세계 실시간 플레어 공유 서비스의 웹 프론트엔드.
 
 - React 19 + TypeScript + Vite
-- `maplibre-gl` — globe projection 기반 라스. 저줌은 NASA Blue Marble 실사 이미지,
-  줌인하면 Esri 위성 → Esri Dark Gray로 크로스페이드, OpenFreeMap 벡터 타일로 접속 언어에
-  맞춘 국경선/지명 라벨, 실측 기반 CSS 대기광(halo), 1시간에 1바퀴 자동 자전
-- `zustand` — 인증/플레어 상태
-- `@stomp/stompjs` + `sockjs-client` — 실시간 플레어 피드 & 플레어별 채팅방
+- **라스 홈**(`HomeGlobe`, three.js) — 첫 화면의 실사 3D 지구. 실제 자전·낮밤·달빛, 서버가 합성한 실시간 구름,
+  도시 불빛(설정), 지진 원 셰이더
+- **라스 맵**(`MapGlobe`, MapLibre GL 5 globe 투영) — 라스 홈을 확대하면 이어지는 지도. 저배율 Blue Marble,
+  고배율 Esri 위성, OpenFreeMap 다국어 지명, 사용자 정의 WebGL 레이어로 낮밤·구름(쌍삼차 보간), 밤 지역 손전등, 서울 지하철
+- 두 화면 전환은 들어오는 쪽이 준비될 때까지 나가는 쪽을 남겨 덮는다(D-26)
+- `zustand` — 인증·플레어·차단·설정 상태
+- `@stomp/stompjs` + `sockjs-client` — 실시간 플레어 피드 & 플레어별 채팅방, 재연결 시 재구독 + REST 보충(D-11)
 
 ## 실행
 
@@ -15,29 +17,35 @@
 cp .env.example .env   # 백엔드 주소 확인
 npm install
 npm run dev
+npm run build          # tsc -b + vite build
+npm run lint           # oxlint
 ```
 
 백엔드(`../backend`)가 `http://localhost:8080`에서 떠 있어야 로그인/플레어 등록/채팅이 동작합니다.
 
 ## 구조
 
-- `components/globe` — MapLibre GL 지도(`MapGlobe`), 스타일 정의(`mapStyle`), 대기광(`GlobeHalo`),
-  배경 별(`Starfield`), 플레어 마커용 성광 텍스처(`flareTexture`)
-- `components/panel` — 플레어 상세 패널, 채팅방, 플레어 등록 모달
-- `components/layout` — 상단 내비게이션(로그인/등록 버튼)
-- `store` — 인증 상태(zustand, localStorage 영속), 플레어 목록 + 실시간 구독
-- `lib` — axios(리프레시 토큰 인터셉터), STOMP 클라이언트, 접속 위치 감지(GPS/IP),
-  대권거리·구면좌표 계산, 브라우저 언어 감지
+- `components/globe` — 라스 홈(`HomeGlobe`), 라스 맵(`MapGlobe`), 지도 스타일(`mapStyle`), 낮밤·구름 레이어(`mapDaylightLayer`),
+  지진(`quakeShader`, `mapQuakeLayer`), 지하철(`subwayLayer`), 배경 별(`Starfield`), 수치 상수(`constants`)
+- `components/panel` — 플레어 상세 패널(사실 확인·신고), 채팅방, 등록 모달
+- `components/settings`, `account`, `auth`, `layout` — 옵션 스위치, 닉네임·차단, 로그인, 상단 바
+- `store` — 인증, 플레어 목록 + 실시간 구독, 차단 목록, 설정
+- `lib` — axios(토큰 갱신), STOMP 클라이언트, 접속 위치, 태양 위치, 행동 로그(`telemetry`)
+- `types.ts` — 백엔드 DTO 대응 타입, 플레어 색 규칙(`flareColor`, D-27)
 
-## 지도 타일 소스 (전부 무료, API 키 불필요)
+## 플레어 색
 
-- NASA GIBS `BlueMarble_NextGeneration` — 최저 줌 실사 이미지
-- Esri `World_Imagery` — 위성 사진
-- Esri `World_Dark_Gray_Base` — 확대 시 전환되는 다크 배경(라벨 없는 Base라 벡터 라벨과 중복되지 않음)
-- OpenFreeMap(`tiles.openfreemap.org`) — 국경선/지명 벡터 타일, 다국어 라벨
+| 주체 | 색 |
+| --- | --- |
+| 사용자 | 분류 색(빨강~보라 띠는 사용자 몫으로 남겨 둠) |
+| 공공 정보(교통 돌발 등) | 흰색 |
+| 축제·행사 | 분홍 |
+| 화산 | 자홍 |
+| 지진 | 은백색 퍼지는 원 |
+| 위치만 공개 | 회색 |
 
-## 알려진 제약 (다음 단계)
+## 알려진 제약
 
-- 지역 구독 알림은 현재 폴링(`GET /api/notifications`)만 지원하며 실시간 푸시는 아직 없습니다.
-- 레벨/EXP UI는 표시만 하고, 상세 정책이 정해지면 그에 맞춰 레벨업 트리거를 추가해야 합니다.
-- 국가 라벨은 지도 중심에서 일정 거리(km) 이내만 표시하도록 필터링되어 있습니다(시야 분산 방지).
+- 프론트엔드 자동화 테스트는 없다. 실시간 경로는 브라우저 두 개로 수동 확인한다.
+- 지역 구독 알림 화면이 없다(API만 있음).
+- 레벨은 표시만 하고 구간이 정해지지 않았다.

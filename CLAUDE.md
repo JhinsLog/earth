@@ -96,7 +96,7 @@ jar과 이미지를 ghcr.io에 올린다. 테스트가 실패하면 이미지가
 | 설정값(`earth.*`) | `backend/src/main/resources/application.yml` + `config/*Properties.java` |
 | DB 스키마 | `backend/src/main/resources/db/migration/` |
 | 에러 코드 | `backend/…/exception/ErrorCode.java` |
-| 지도 로직 전부 | `frontend/src/components/globe/MapGlobe.tsx` (855줄) |
+| 지도 로직 전부 | `frontend/src/components/globe/MapGlobe.tsx`(라스 맵) · `HomeGlobe.tsx`(라스 홈) |
 | 지도 스타일·타일 소스 | `frontend/src/components/globe/mapStyle.ts` |
 | 지도 수치 상수 | `frontend/src/components/globe/constants.ts` |
 | HTTP 클라이언트(토큰 갱신) | `frontend/src/lib/api.ts` |
