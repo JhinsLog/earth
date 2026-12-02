@@ -218,7 +218,7 @@ export default function ChatRoom({ flareId, question }: Props) {
                             })
                           }
                         >
-                          {hidden ? '펼치기' : '접기'}
+                          {hidden ? '▾ 펼침' : '▴ 접음'}
                         </button>
                       )}
                       {isAnswer && (
@@ -245,7 +245,7 @@ export default function ChatRoom({ flareId, question }: Props) {
                           )}
                           {isAsker && !accepted && (
                             <button className="chat-room__link" onClick={() => toggleFold(m)}>
-                              {m.folded ? '되돌리기' : '아니에요'}
+                              {m.folded ? '취소' : '아니에요'}
                             </button>
                           )}
                         </span>

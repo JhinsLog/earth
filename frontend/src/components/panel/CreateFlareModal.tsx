@@ -100,7 +100,7 @@ export default function CreateFlareModal({
             className={`create-modal__mode${mode === 'flare' ? ' is-on' : ''}`}
             onClick={() => setMode('flare')}
           >
-            플레어 남기기
+            플레어
           </button>
           <button
             role="tab"
@@ -108,7 +108,7 @@ export default function CreateFlareModal({
             className={`create-modal__mode${mode === 'question' ? ' is-on' : ''}`}
             onClick={() => setMode('question')}
           >
-            질문하기
+            질문
           </button>
         </div>
         <h3>{mode === 'flare' ? '이 위치에서 무슨 일이 있었나요?' : '이 근처에서 무엇이 궁금한가요?'}</h3>
@@ -186,7 +186,7 @@ export default function CreateFlareModal({
               onClick={submit}
               disabled={submitting}
             >
-              {submitting ? '등록 중...' : mode === 'flare' ? '등록' : '질문 올리기'}
+              {submitting ? '등록 중...' : '등록'}
             </button>
           </div>
         </div>

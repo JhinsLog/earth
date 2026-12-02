@@ -1043,7 +1043,7 @@ export default function HomeGlobe({ flares, quakes, center, onZoomEnter, initial
         <button
           type="button"
           className="home-globe__credit-toggle"
-          aria-label={creditOpen ? '출처 접기' : '출처 보기'}
+          aria-label="출처"
           aria-expanded={creditOpen}
           onClick={() => setCreditOpen((open) => !open)}
         >
