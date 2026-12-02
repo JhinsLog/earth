@@ -27,6 +27,7 @@ Google Cloud Console에서 OAuth 클라이언트를 만들고 승인된 리디�
 | 플레어 | `GET /api/flares`(bbox), `GET·PUT·DELETE /api/flares/{id}`, `POST /api/flares` | 비로그인은 접속 국가 밖이면 위치만(D-8). 시간당 5건(D-3) |
 | 사실 확인 | `POST·DELETE /api/flares/{id}/confirm?kind=` | SEEN·ENDED·DISPUTED 한 사람 한 표(D-20) |
 | 신고·검열 | `POST /api/flares/{id}/report`, `/api/admin/flares/**`(ADMIN) | 3명 신고 시 자동 가림, 운영자 복구·삭제(D-24) |
+| 질문 핑 | `POST /api/flares/questions`, `POST·DELETE /api/flares/{id}/chat/{msgId}/helpful`·`/fold`, `POST /api/flares/{id}/question/seen`, `POST·DELETE /api/flares/{id}/question/more` | '?'로 열리고, 질문자 채택 또는 다른 사람 3명의 "도움이 됐어요"로 플레어가 된다(D-28) |
 | 채팅 | `GET /api/flares/{id}/chat`, STOMP `/app/chat.{id}.send` | 로그인 필요, 분당 20건·같은 내용 제한 |
 | 지구본 | `GET /api/globe/clouds`, `GET /api/globe/quakes`, `GET /api/geo/me` | 실시간 구름 합성, 지진(기상청·USGS) |
 | 지역 구독 | `POST·GET·DELETE /api/subscriptions`, `GET /api/notifications` | 알림은 폴링 |

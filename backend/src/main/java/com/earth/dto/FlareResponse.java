@@ -3,6 +3,7 @@ package com.earth.dto;
 import com.earth.domain.flare.ConfirmationKind;
 import com.earth.domain.flare.Flare;
 import com.earth.domain.flare.FlareCategory;
+import com.earth.domain.flare.FlareKind;
 import com.earth.domain.flare.FlareOrigin;
 import com.earth.domain.flare.FlareStatus;
 
@@ -51,7 +52,17 @@ public record FlareResponse(
         /** 채팅방을 여는지({@link Flare#isChatOpen}). 화면은 false면 채팅을 그리지 않는다. 서버도 메시지를 거절한다. */
         boolean chatOpen,
         /** 사실 확인을 받는지({@link Flare#acceptsConfirmations}). false면 화면이 버튼을 그리지 않는다. 서버도 거절한다. */
-        boolean confirmationsOpen
+        boolean confirmationsOpen,
+        /** 정보 플레어(FLARE)인지 질문 핑에서 시작했는지(QUESTION, D-28). 위치만 주는 응답에도 남긴다 — 지도가 '?'를 그려야 한다. */
+        FlareKind kind,
+        /** 질문이 플레어로 바뀐 시각. null이고 kind가 QUESTION이면 아직 답을 기다리는 질문이다. */
+        Instant promotedAt,
+        /** 질문을 플레어로 바꾼 답변의 ID. 본문(content)이 그 답변이다. */
+        Long answerMessageId,
+        /** 질문자가 마지막으로 본 메시지 ID. 이보다 작거나 같은 답변은 "질문자 확인함"이다. */
+        Long askerSeenMessageId,
+        /** 질문자가 "더 궁금해요"를 눌렀는지. */
+        boolean askerWantsMore
 ) {
     /** 실시간 전파처럼 "누가 보는지" 알 수 없는 자리에서 쓴다. */
     public static FlareResponse from(Flare flare) {
@@ -82,7 +93,12 @@ public record FlareResponse(
                 false,
                 flare.getOrigin(),
                 flare.isChatOpen(),
-                flare.acceptsConfirmations()
+                flare.acceptsConfirmations(),
+                flare.getKind(),
+                flare.getPromotedAt(),
+                flare.getAnswerMessageId(),
+                flare.getAskerSeenMessageId(),
+                flare.isAskerWantsMore()
         );
     }
 
@@ -92,6 +108,7 @@ public record FlareResponse(
      */
     public FlareResponse toRestricted() {
         return new FlareResponse(id, null, null, null, status, latitude, longitude, null, null,
-                null, null, expiresAt, 0, 0, 0, false, null, countryCode, true, null, false, false);
+                null, null, expiresAt, 0, 0, 0, false, null, countryCode, true, null, false, false,
+                kind, promotedAt, null, null, false);
     }
 }

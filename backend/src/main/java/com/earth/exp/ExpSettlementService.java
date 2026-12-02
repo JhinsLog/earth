@@ -1,6 +1,7 @@
 package com.earth.exp;
 
 import com.earth.config.ExpProperties;
+import com.earth.domain.chat.ChatMessageRepository;
 import com.earth.domain.flare.Flare;
 import com.earth.domain.flare.FlareRepository;
 import com.earth.domain.flare.FlareStatus;
@@ -40,13 +41,39 @@ public class ExpSettlementService {
     private final UserRepository userRepository;
     private final ExpLedgerRepository ledgerRepository;
     private final ExpRule rule;
+    private final ChatMessageRepository messageRepository;
 
     public ExpSettlementService(FlareRepository flareRepository, UserRepository userRepository,
-                                ExpLedgerRepository ledgerRepository, ExpProperties properties) {
+                                ExpLedgerRepository ledgerRepository, ExpProperties properties,
+                                ChatMessageRepository messageRepository) {
+        this.messageRepository = messageRepository;
         this.flareRepository = flareRepository;
         this.userRepository = userRepository;
         this.ledgerRepository = ledgerRepository;
         this.rule = new ExpRule(properties);
+    }
+
+    /**
+     * 경험치를 받을 사람. 질문에서 시작한 플레어는 질문자가 아니라 인정받은 답변을 쓴 사람이다(D-28) — 사실 확인이 평가하는 것은
+     * 그 답변(본문)이다. 답을 받지 못한 질문은 사실 확인을 받지 않으므로 질문자에게 0으로 정산된다.
+     */
+    private Long creditedUserId(Flare flare) {
+        if (flare.getAnswerMessageId() != null) {
+            Optional<Long> answerer = messageRepository.findById(flare.getAnswerMessageId())
+                    .map(message -> message.getUser().getId());
+            if (answerer.isPresent()) {
+                return answerer.get();
+            }
+        }
+        return flare.getAuthor().getId();
+    }
+
+    private String describe(Flare flare, boolean removed) {
+        String text = rule.describe();
+        if (flare.getAnswerMessageId() != null) {
+            text += " · 질문의 답변자";
+        }
+        return removed ? text + " · 운영자 삭제: 가점 없음" : text;
     }
 
     @Transactional(readOnly = true)
@@ -63,7 +90,7 @@ public class ExpSettlementService {
         if (flare == null || flare.isSettled() || flare.isExternal() || flare.isVisible() || flare.isHidden()) {
             return Optional.empty();
         }
-        User author = userRepository.findByIdForUpdate(flare.getAuthor().getId()).orElseThrow();
+        User author = userRepository.findByIdForUpdate(creditedUserId(flare)).orElseThrow();
         int seen = flare.getConfirmCount();
         int ended = flare.getEndedCount();
         int disputed = flare.getDisputedCount();
@@ -81,7 +108,7 @@ public class ExpSettlementService {
         // 변화가 0이어도 남긴다. "이 플레어는 이런 수로 정산됐다"가 분석의 근거다.
         ledgerRepository.save(new ExpLedgerEntry(author.getId(), flare.getId(), ExpLedgerEntry.FLARE_SETTLED, delta,
                 before, author.getExp(), seen, ended, disputed,
-                removed ? rule.describe() + " · 운영자 삭제: 가점 없음" : rule.describe(), now));
+                describe(flare, removed), now));
         return Optional.of(new Settlement(author.getId(), flare.getId(), delta, before, author.getExp(),
                 seen, ended, disputed));
     }

@@ -18,6 +18,7 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.handler.annotation.support.MethodArgumentNotValidException;
 import org.springframework.messaging.simp.annotation.SendToUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -45,8 +46,8 @@ public class ChatController {
 
     /** 채팅방 입장 시 최근 대화 내역(최대 100건, 오래된 순)을 REST로 먼저 불러오고, 이후는 STOMP로 실시간 수신한다. */
     @GetMapping
-    public List<ChatMessageResponse> history(@PathVariable Long flareId) {
-        return chatService.findRecent(flareId);
+    public List<ChatMessageResponse> history(@AuthenticationPrincipal User viewer, @PathVariable Long flareId) {
+        return chatService.findRecent(viewer, flareId);
     }
 
     /**

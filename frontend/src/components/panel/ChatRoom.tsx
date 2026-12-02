@@ -7,11 +7,24 @@ import type { ChatMessage } from '../../types'
 import { trackAction } from '../../lib/telemetry'
 import './ChatRoom.css'
 
-interface Props {
-  flareId: number
+/**
+ * 질문 핑의 대화일 때 필요한 것(D-28). 없으면 보통 플레어의 대화다.
+ * 질문자가 아닌 사람의 메시지가 답변이고, 답변에만 "도움이 됐어요"·"아니에요"(질문자만)와 "질문자 확인 전/확인함"이 붙는다.
+ */
+export interface QuestionContext {
+  askerId: number
+  /** 아직 답을 기다리는지(플레어로 바뀌기 전). */
+  open: boolean
+  answerMessageId: number | null
+  askerSeenMessageId: number | null
 }
 
-export default function ChatRoom({ flareId }: Props) {
+interface Props {
+  flareId: number
+  question?: QuestionContext
+}
+
+export default function ChatRoom({ flareId, question }: Props) {
   const user = useAuthStore((s) => s.user)
   const blockedIds = useBlockStore((s) => s.blockedIds)
   const blockUser = useBlockStore((s) => s.block)
@@ -63,8 +76,13 @@ export default function ChatRoom({ flareId }: Props) {
     track(
       subscribeTopic(`/topic/chat.${flareId}`, (msg) => {
         const chatMessage = JSON.parse(msg.body) as ChatMessage
-        // 재연결 등으로 같은 메시지가 두 번 올 수 있어 id로 걸러낸다.
-        setMessages((prev) => (prev.some((m) => m.id === chatMessage.id) ? prev : [...prev, chatMessage]))
+        // 같은 채널로 새 메시지와 바뀐 메시지(도움이 됐어요 수·접힘, D-28)가 함께 온다. id로 바꿔 끼운다 — 재연결로 같은 메시지가
+        // 두 번 와도 하나로 남는다. helpfulByMe는 전파에서 늘 false라 내 화면의 값을 지킨다.
+        setMessages((prev) => {
+          const existing = prev.find((m) => m.id === chatMessage.id)
+          if (!existing) return [...prev, chatMessage]
+          return prev.map((m) => (m.id === chatMessage.id ? { ...chatMessage, helpfulByMe: m.helpfulByMe } : m))
+        })
       }),
     )
 
@@ -104,6 +122,45 @@ export default function ChatRoom({ flareId }: Props) {
     }
   }
 
+  const isAsker = question != null && user?.id === question.askerId
+
+  // 질문자가 대화를 보고 있으면 "여기까지 읽었다"를 알린다. 다른 답변자는 이것으로 "질문자 확인 전/확인함"을 본다.
+  // 앞으로만 간다(서버도 그렇다). 이미 알린 것보다 새 메시지가 있을 때만 보낸다.
+  const lastId = messages.length > 0 ? messages[messages.length - 1].id : null
+  const seenId = question?.askerSeenMessageId ?? null
+  useEffect(() => {
+    if (!isAsker || lastId == null || (seenId != null && lastId <= seenId)) return
+    api.post(`/api/flares/${flareId}/question/seen`, null, { params: { messageId: lastId } }).catch(() => {
+      // 읽음 표시는 놓쳐도 다음 메시지 때 다시 보낸다. 사용자에게 알릴 일이 아니다.
+    })
+  }, [isAsker, lastId, seenId, flareId])
+
+  const [expanded, setExpanded] = useState<Set<number>>(new Set())
+  const replace = (updated: ChatMessage) =>
+    setMessages((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
+  const toggleHelpful = async (m: ChatMessage) => {
+    setError(null)
+    try {
+      const url = `/api/flares/${flareId}/chat/${m.id}/helpful`
+      const { data } = m.helpfulByMe ? await api.delete<ChatMessage>(url) : await api.post<ChatMessage>(url)
+      replace(data)
+    } catch (e) {
+      const message = (e as { response?: { data?: { message?: string } } }).response?.data?.message
+      setError(message ?? '처리하지 못했습니다. 다시 시도해 주세요.')
+    }
+  }
+  const toggleFold = async (m: ChatMessage) => {
+    setError(null)
+    try {
+      const url = `/api/flares/${flareId}/chat/${m.id}/fold`
+      const { data } = m.folded ? await api.delete<ChatMessage>(url) : await api.post<ChatMessage>(url)
+      replace(data)
+    } catch (e) {
+      const message = (e as { response?: { data?: { message?: string } } }).response?.data?.message
+      setError(message ?? '처리하지 못했습니다. 다시 시도해 주세요.')
+    }
+  }
+
   // 차단한 사람의 메시지는 받아도 보여 주지 않는다. 차단을 풀면 그대로 다시 보인다.
   const visibleMessages = messages.filter((m) => !blockedIds.has(m.userId))
 
@@ -139,7 +196,63 @@ export default function ChatRoom({ flareId }: Props) {
                   ) : (
                     <span className="chat-room__nickname">{m.nickname}</span>
                   ))}
-                <span className="chat-room__content">{m.content}</span>
+                {(() => {
+                  const isAnswer = question != null && m.userId !== question.askerId
+                  const accepted = question?.answerMessageId === m.id
+                  const hidden = m.folded && !expanded.has(m.id)
+                  return (
+                    <>
+                      {accepted && <span className="chat-room__badge">플레어가 된 답변</span>}
+                      <span className={`chat-room__content${m.folded ? ' chat-room__content--folded' : ''}`}>
+                        {hidden ? '질문자가 "아니에요"라고 한 답변입니다.' : m.content}
+                      </span>
+                      {m.folded && (
+                        <button
+                          className="chat-room__link"
+                          onClick={() =>
+                            setExpanded((prev) => {
+                              const next = new Set(prev)
+                              if (next.has(m.id)) next.delete(m.id)
+                              else next.add(m.id)
+                              return next
+                            })
+                          }
+                        >
+                          {hidden ? '펼치기' : '접기'}
+                        </button>
+                      )}
+                      {isAnswer && (
+                        <span className="chat-room__answer-meta">
+                          {/* 답변자가 "아직 안 본 것"과 "보고도 고르지 않은 것"을 가를 수 있게(D-28). 질문자 본인에게는 필요 없다. */}
+                          {!isAsker && question.open && (
+                            <span className="chat-room__seen">
+                              {question.askerSeenMessageId != null && m.id <= question.askerSeenMessageId
+                                ? '질문자 확인함'
+                                : '질문자 확인 전'}
+                            </span>
+                          )}
+                          {user && !mine ? (
+                            <button
+                              className={`chat-room__helpful${m.helpfulByMe ? ' is-on' : ''}`}
+                              onClick={() => toggleHelpful(m)}
+                              aria-pressed={m.helpfulByMe ?? false}
+                              title={isAsker && question.open ? '이 답변으로 질문이 플레어가 됩니다' : undefined}
+                            >
+                              👍 도움이 됐어요 {m.helpfulCount ?? 0}
+                            </button>
+                          ) : (
+                            <span className="chat-room__helpful-count">👍 {m.helpfulCount ?? 0}</span>
+                          )}
+                          {isAsker && !accepted && (
+                            <button className="chat-room__link" onClick={() => toggleFold(m)}>
+                              {m.folded ? '되돌리기' : '아니에요'}
+                            </button>
+                          )}
+                        </span>
+                      )}
+                    </>
+                  )
+                })()}
               </div>
             )
           })}
@@ -154,7 +267,13 @@ export default function ChatRoom({ flareId }: Props) {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && send()}
-            placeholder="메시지 입력..."
+            placeholder={
+              question?.open
+                ? isAsker
+                  ? '덧붙일 말 (답변이 아니라 질문자의 말로 보입니다)'
+                  : '현장 소식을 알려 주세요. 새 소식은 언제든 환영해요'
+                : '메시지 입력...'
+            }
             maxLength={500}
           />
           <button onClick={send} disabled={sending}>

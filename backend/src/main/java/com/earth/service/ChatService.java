@@ -2,6 +2,7 @@ package com.earth.service;
 
 import com.earth.config.ChatProperties;
 import com.earth.domain.chat.ChatMessage;
+import com.earth.domain.chat.ChatMessageHelpfulRepository;
 import com.earth.domain.chat.ChatMessagePosted;
 import com.earth.domain.chat.ChatMessageRepository;
 import com.earth.domain.flare.Flare;
@@ -21,9 +22,11 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
@@ -52,26 +55,36 @@ public class ChatService {
     private final ChatProperties chatProperties;
     private final StringRedisTemplate stringRedisTemplate;
     private final ContentModerator contentModerator;
+    private final ChatMessageHelpfulRepository helpfulRepository;
 
     public ChatService(ChatMessageRepository chatMessageRepository,
                         ApplicationEventPublisher events,
                         FlareService flareService,
                         ChatProperties chatProperties,
                         StringRedisTemplate stringRedisTemplate,
-                        ContentModerator contentModerator) {
+                        ContentModerator contentModerator,
+                        ChatMessageHelpfulRepository helpfulRepository) {
         this.chatMessageRepository = chatMessageRepository;
         this.events = events;
         this.flareService = flareService;
         this.chatProperties = chatProperties;
         this.stringRedisTemplate = stringRedisTemplate;
         this.contentModerator = contentModerator;
+        this.helpfulRepository = helpfulRepository;
     }
 
-    public List<ChatMessageResponse> findRecent(Long flareId) {
+    public List<ChatMessageResponse> findRecent(User viewer, Long flareId) {
         // 채팅방은 플레어와 수명을 같이한다. 만료·삭제된 플레어의 대화는 열지 않는다.
         Flare flare = flareService.getVisibleOrThrow(flareId);
-        List<ChatMessageResponse> recentDesc = chatMessageRepository.findTop100ByFlareOrderByCreatedAtDesc(flare)
-                .stream().map(ChatMessageResponse::from).toList();
+        List<ChatMessage> recent = chatMessageRepository.findTop100ByFlareOrderByCreatedAtDesc(flare);
+        // 질문 핑이면 "내가 도움이 됐어요를 누른 답변"을 한 번에 가져온다. 메시지마다 물으면 최대 100번 나간다.
+        Set<Long> helpfulByMe = viewer == null || !flare.isQuestion() || recent.isEmpty()
+                ? Set.of()
+                : new HashSet<>(helpfulRepository.findMessageIdsByUserAndMessageIdIn(
+                        viewer, recent.stream().map(ChatMessage::getId).toList()));
+        List<ChatMessageResponse> recentDesc = recent.stream()
+                .map(message -> ChatMessageResponse.from(message, helpfulByMe.contains(message.getId())))
+                .toList();
         List<ChatMessageResponse> chronological = new java.util.ArrayList<>(recentDesc);
         Collections.reverse(chronological);
         return chronological;

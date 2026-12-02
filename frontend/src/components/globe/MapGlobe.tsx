@@ -9,7 +9,12 @@ import {
   ESRI_OPACITY,
   createEarthMapStyle,
 } from './mapStyle'
-import { FLARE_SPRITE_PIXEL_RATIO, createFlareBodyImage, createFlareSparkleImage } from './flareTexture'
+import {
+  FLARE_SPRITE_PIXEL_RATIO,
+  createFlareBodyImage,
+  createFlareSparkleImage,
+  createQuestionImage,
+} from './flareTexture'
 import { createDaylightLayer, isNight, lastNightTextureSize } from './mapDaylightLayer'
 import { addSubwayLayer, ensureSubwayData, setSubwayVisible } from './subwayLayer'
 import { QUAKES_SOURCE_ID, QUAKE_HIT_LAYER_ID, addQuakeLayers, animateQuakes, setQuakeData } from './mapQuakeLayer'
@@ -50,7 +55,15 @@ import {
   type GeoPoint,
   type LocatedPoint,
 } from '../../lib/geolocate'
-import { ALL_FLARE_COLORS, flareColor, type DraftFlare, type Flare, type Quake } from '../../types'
+import {
+  ALL_FLARE_COLORS,
+  QUESTION_FLARE_COLOR,
+  flareColor,
+  isOpenQuestion,
+  type DraftFlare,
+  type Flare,
+  type Quake,
+} from '../../types'
 import type { ViewportBounds } from '../../store/flareStore'
 import type { HandoffView } from './HomeGlobe'
 import { trackError } from '../../lib/telemetry'
@@ -75,7 +88,10 @@ const PARIS_EVENTS_ATTRIBUTION =
 /** 공감이 이 수를 넘어도 플레어가 더 커지지는 않는다. 하나가 화면을 뒤덮지 않도록. */
 const CONFIRM_BOOST_MAX = 10
 /** 클릭 판정을 받는 레이어 — 넓은 오라와 중앙 코어만으로 충분하다. */
-const FLARE_CLICK_LAYER_IDS = ['flares-aura-layer', 'flares-body'] as const
+/** 답을 기다리는 질문 핑의 '?'(D-28). 플레어 레이어와 같은 소스에서 question 속성으로 갈라 그린다. */
+const QUESTION_IMAGE = 'earth-flare-question'
+const QUESTION_LAYER_ID = 'flares-question'
+const FLARE_CLICK_LAYER_IDS = ['flares-aura-layer', 'flares-body', QUESTION_LAYER_ID] as const
 const DRAFT_CLICK_LAYER_IDS = ['drafts-aura-layer', 'drafts-body'] as const
 
 /**
@@ -270,6 +286,8 @@ function toFlareGeoJson(flares: Flare[]) {
         id: flare.id,
         // 사용자 플레어는 분류 색, 공공 정보·축제·화산은 무지개 밖의 색, 위치만 아는 플레어는 회색(flareColor).
         color: flareColor(flare),
+        // 답을 기다리는 질문은 빛나는 플레어 레이어가 아니라 '?' 레이어가 그린다.
+        question: isOpenQuestion(flare),
         // 목격자가 많을수록 밝고 크게. 신뢰도를 라스 위에서 바로 읽을 수 있게 한다.
         // 상한을 두는 이유는 공감이 많은 플레어 하나가 화면을 뒤덮지 않게 하기 위함이다.
         confirmBoost: flare.restricted ? 0 : Math.min(flare.confirmCount, CONFIRM_BOOST_MAX),
@@ -307,7 +325,9 @@ function addFlareLayers(
   color: string | unknown[],
   opacityScale: number,
   boostByConfirm = false,
+  filter?: unknown,
 ) {
+  const withFilter = filter ? { filter: filter as never } : {}
   /**
    * 줌에 따라 커지는 크기에, 공감 수에 비례한 크기를 더한다. 공감이 없으면 기존 크기와 같다.
    *
@@ -334,6 +354,7 @@ function addFlareLayers(
     id: `${prefix}-aura-layer`,
     type: 'circle',
     source: sourceId,
+    ...withFilter,
     paint: {
       'circle-radius': zoomRamp([1, 7], [10, 15], 0.9) as never,
       'circle-color': color as string,
@@ -346,6 +367,7 @@ function addFlareLayers(
     id: `${prefix}-body`,
     type: 'symbol',
     source: sourceId,
+    ...withFilter,
     layout: {
       'icon-image': image(FLARE_BODY_IMAGE_PREFIX) as never,
       'icon-size': zoomRamp([1, 0.42], [10, 0.8], 0.04) as never,
@@ -360,6 +382,7 @@ function addFlareLayers(
     id: `${prefix}-sparkle`,
     type: 'symbol',
     source: sourceId,
+    ...withFilter,
     layout: {
       'icon-image': image(FLARE_SPARKLE_IMAGE_PREFIX) as never,
       'icon-size': zoomRamp([1, 0.5], [10, 0.95], 0.05) as never,
@@ -726,6 +749,11 @@ export default function MapGlobe({
     })
 
     map.on('load', () => {
+      if (!map.hasImage(QUESTION_IMAGE)) {
+        map.addImage(QUESTION_IMAGE, createQuestionImage(QUESTION_FLARE_COLOR), {
+          pixelRatio: FLARE_SPRITE_PIXEL_RATIO,
+        })
+      }
       for (const flareColor of FLARE_COLORS) {
         if (!map.hasImage(FLARE_BODY_IMAGE_PREFIX + flareColor)) {
           map.addImage(FLARE_BODY_IMAGE_PREFIX + flareColor, createFlareBodyImage(flareColor), {
@@ -779,7 +807,19 @@ export default function MapGlobe({
         // 외부 데이터 플레어 중 출처 표기를 요구하는 것. 파리 행사는 ODbL(OSM과 같은 조건), 화산 보고는 Smithsonian 이용 조건.
         attribution: PARIS_EVENTS_ATTRIBUTION,
       })
-      addFlareLayers(map, FLARES_SOURCE_ID, 'flares', ['get', 'color'], 1, true)
+      addFlareLayers(map, FLARES_SOURCE_ID, 'flares', ['get', 'color'], 1, true, ['!', ['get', 'question']])
+      map.addLayer({
+        id: QUESTION_LAYER_ID,
+        type: 'symbol',
+        source: FLARES_SOURCE_ID,
+        filter: ['==', ['get', 'question'], true],
+        layout: {
+          'icon-image': QUESTION_IMAGE,
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.36, 10, 0.62],
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+      })
 
       // 임시 플레어는 나중에 얹어 등록된 플레어 위에 오게 한다 — 같은 자리에 겹쳤을 때
       // 아직 처리해야 할 임시 플레어가 클릭에 먼저 잡히도록.

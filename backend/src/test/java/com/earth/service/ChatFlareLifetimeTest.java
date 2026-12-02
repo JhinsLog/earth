@@ -61,7 +61,7 @@ class ChatFlareLifetimeTest extends IntegrationTest {
 
         chatService.postMessage(flareId, author, "안녕하세요");
 
-        assertThat(chatService.findRecent(flareId)).hasSize(1);
+        assertThat(chatService.findRecent(null, flareId)).hasSize(1);
     }
 
     @Test
@@ -75,7 +75,7 @@ class ChatFlareLifetimeTest extends IntegrationTest {
         jdbc.update("update flares set expires_at = now() - interval '1 second' where id = ?", flareId);
 
         assertRejected(() -> chatService.postMessage(flareId, author, "만료 후 메시지"));
-        assertRejected(() -> chatService.findRecent(flareId));
+        assertRejected(() -> chatService.findRecent(null, flareId));
         assertThat(chatMessageRepository.count()).as("만료 후 메시지는 저장되지 않는다").isEqualTo(1);
     }
 
@@ -87,7 +87,7 @@ class ChatFlareLifetimeTest extends IntegrationTest {
         flareService.delete(author, flareId);
 
         assertRejected(() -> chatService.postMessage(flareId, author, "삭제 후 메시지"));
-        assertRejected(() -> chatService.findRecent(flareId));
+        assertRejected(() -> chatService.findRecent(null, flareId));
     }
 
     private void assertRejected(org.assertj.core.api.ThrowableAssert.ThrowingCallable call) {

@@ -6,6 +6,7 @@ import com.earth.domain.user.User;
 import com.earth.dto.FlareCreateRequest;
 import com.earth.dto.FlareResponse;
 import com.earth.dto.FlareUpdateRequest;
+import com.earth.dto.QuestionCreateRequest;
 import com.earth.security.geo.ViewerCountryResolver;
 import com.earth.service.FlareService;
 import com.earth.service.ModerationService;
@@ -61,6 +62,17 @@ public class FlareController {
     public FlareResponse create(@AuthenticationPrincipal User author,
                                  @Valid @RequestBody FlareCreateRequest request) {
         return flareService.create(author, request);
+    }
+
+    /**
+     * 질문 핑 등록(D-28). 지도에 '?'로 뜨고, 답변이 "도움이 됐어요"를 받으면 플레어로 바뀐다. 위치는 물어볼 자리이고, 질문자의
+     * 위치는 받지 않는다.
+     */
+    @PostMapping("/questions")
+    @ResponseStatus(HttpStatus.CREATED)
+    public FlareResponse createQuestion(@AuthenticationPrincipal User asker,
+                                        @Valid @RequestBody QuestionCreateRequest request) {
+        return flareService.createQuestion(asker, request);
     }
 
     /** 플레어 수정. 작성자 본인만 가능하며 위치는 바꿀 수 없다. */

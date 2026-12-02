@@ -52,7 +52,10 @@ public class NotificationService {
                 .toList();
 
         for (RegionSubscription subscription : matching) {
-            String message = "[%s] 근처에서 새 플레어가 등록되었습니다: %s"
+            // 질문 핑은 "답할 사람"을 부르는 알림이다(D-28). 답이 안 달리는 질문을 줄이는 첫 장치다.
+            String message = (flare.isQuestion()
+                    ? "[%s] 근처에서 질문이 올라왔습니다: %s"
+                    : "[%s] 근처에서 새 플레어가 등록되었습니다: %s")
                     .formatted(subscription.getLabel(), flare.getTitle());
             notificationRepository.save(new Notification(subscription.getUser(), flare, message));
         }

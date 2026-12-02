@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
 import { useAuthStore } from '../../store/authStore'
 import { useBlockStore } from '../../store/blockStore'
-import { FLARE_CATEGORY_LABEL, FLARE_ORIGIN_LABEL, type ConfirmationKind, type DetailedFlare } from '../../types'
+import {
+  FLARE_CATEGORY_LABEL,
+  FLARE_ORIGIN_LABEL,
+  isOpenQuestion,
+  type ConfirmationKind,
+  type DetailedFlare,
+} from '../../types'
 import ChatRoom from './ChatRoom'
 import './FlareDetailPanel.css'
 
@@ -129,13 +135,34 @@ export default function FlareDetailPanel({ flare, onClose, onConfirmed }: Props)
 
   const remaining = formatRemaining(flare.expiresAt, now)
 
+  // 질문 핑(D-28). 답을 기다리는 동안은 사실 확인 대신 답변을 받고, 질문자는 "더 궁금해요"로 답이 부족하다고 알린다.
+  const isQuestion = flare.kind === 'QUESTION'
+  const openQuestion = isOpenQuestion(flare)
+  const [wantsMoreBusy, setWantsMoreBusy] = useState(false)
+  const toggleWantsMore = async () => {
+    setWantsMoreBusy(true)
+    setConfirmError(null)
+    try {
+      const url = `/api/flares/${flare.id}/question/more`
+      const { data } = flare.askerWantsMore ? await api.delete<DetailedFlare>(url) : await api.post<DetailedFlare>(url)
+      onConfirmed({ ...data, myConfirmation: flare.myConfirmation, confirmedByMe: flare.confirmedByMe })
+    } catch {
+      setConfirmError('처리에 실패했습니다. 다시 시도해 주세요.')
+    } finally {
+      setWantsMoreBusy(false)
+    }
+  }
+
   return (
     <aside className="flare-panel">
       <button className="flare-panel__close" onClick={onClose}>
         ×
       </button>
 
-      <span className="flare-panel__category">{FLARE_CATEGORY_LABEL[flare.category]}</span>
+      <span className="flare-panel__category">
+        {openQuestion ? '질문 · 답을 기다리는 중' : FLARE_CATEGORY_LABEL[flare.category]}
+        {isQuestion && !openQuestion && ' · 질문에서 시작'}
+      </span>
       <h2 className="flare-panel__title">{flare.title}</h2>
       <p className="flare-panel__meta">
         <span className={`flare-panel__origin flare-panel__origin--${flare.origin.toLowerCase()}`}>
@@ -143,7 +170,34 @@ export default function FlareDetailPanel({ flare, onClose, onConfirmed }: Props)
         </span>{' '}
         {flare.authorNickname} · {formatCreatedAt(flare.createdAt)}
       </p>
-      {flare.content && <p className="flare-panel__content">{flare.content}</p>}
+      {flare.content && (
+        <p className="flare-panel__content">
+          {/* 질문에서 시작한 플레어의 본문은 "도움이 됐어요"를 받은 답변이다. 사실을 보증하는 표시는 아니다. */}
+          {isQuestion && <span className="flare-panel__answer-label">도움이 된 답변 </span>}
+          {flare.content}
+        </p>
+      )}
+      {openQuestion && (
+        <div className="flare-panel__question">
+          <p className="flare-panel__question-note">
+            {isAuthor
+              ? '도움이 된 답변에 "도움이 됐어요"를 누르면 질문이 플레어로 바뀌어 빛납니다.'
+              : '현장 소식을 대화로 알려 주세요. "도움이 됐어요"를 받은 답변으로 질문이 플레어가 됩니다.'}
+          </p>
+          {isAuthor ? (
+            <button
+              className={`flare-panel__more-btn${flare.askerWantsMore ? ' is-on' : ''}`}
+              onClick={toggleWantsMore}
+              disabled={wantsMoreBusy}
+              aria-pressed={flare.askerWantsMore ?? false}
+            >
+              🙋 더 궁금해요
+            </button>
+          ) : (
+            flare.askerWantsMore && <p className="flare-panel__question-more">질문자가 더 궁금해하고 있어요</p>
+          )}
+        </div>
+      )}
 
       <p className="flare-panel__expiry">
         {remaining ? `${remaining} 후 사라집니다` : '곧 사라집니다'}
@@ -201,7 +255,21 @@ export default function FlareDetailPanel({ flare, onClose, onConfirmed }: Props)
       {reportNote && <p className="flare-panel__confirm-note">{reportNote}</p>}
 
       {/* 채팅을 닫은 플레어는 아무것도 그리지 않는다. 값이 없으면 연다(프론트가 백엔드보다 먼저 배포되면 옛 응답에는 chatOpen이 없다). */}
-      {flare.chatOpen !== false && <ChatRoom flareId={flare.id} />}
+      {flare.chatOpen !== false && (
+        <ChatRoom
+          flareId={flare.id}
+          question={
+            isQuestion
+              ? {
+                  askerId: flare.authorId,
+                  open: openQuestion,
+                  answerMessageId: flare.answerMessageId ?? null,
+                  askerSeenMessageId: flare.askerSeenMessageId ?? null,
+                }
+              : undefined
+          }
+        />
+      )}
     </aside>
   )
 }

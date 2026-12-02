@@ -70,10 +70,10 @@
 추가한다(`V2__...sql`). 기존 `V1__init.sql`은 수정하지 않는다 — 이미 적용된 환경에서
 체크섬 불일치로 기동이 실패한다.
 
-테이블: `users`, `flares`, `flare_confirmations`, `flare_confirmation_events`, `chat_messages`,
+테이블: `users`, `flares`, `flare_confirmations`, `flare_confirmation_events`, `chat_messages`, `chat_message_helpfuls`(V18 질문 핑 "도움이 됐어요"),
 `region_subscriptions`, `notifications`, `user_blocks`, `nickname_holds`, `exp_ledger`,
 `flare_reports`, `moderation_actions`, `country_boundaries`(PostGIS).
-마이그레이션은 `V17__`까지 적용돼 있으므로 다음에 추가할 것은 `V18__`다.
+마이그레이션은 `V18__`까지 적용돼 있으므로 다음에 추가할 것은 `V19__`다.
 
 기록용 표(`exp_ledger`, `flare_confirmation_events`, `moderation_actions`)는 외래 키를 걸지 않는다.
 원본이 정리돼도 기록은 남아야 하기 때문이다(D-21, D-24).

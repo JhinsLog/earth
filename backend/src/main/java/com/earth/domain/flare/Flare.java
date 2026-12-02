@@ -107,6 +107,27 @@ public class Flare {
     @Column(name = "external_id", length = 64)
     private String externalId;
 
+    /** 정보 플레어인지 질문 핑에서 시작했는지(V18, D-28). */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 10)
+    private FlareKind kind = FlareKind.FLARE;
+
+    /** 질문이 플레어로 바뀐 시각. null이면 아직 답을 기다리는 질문이다(정보 플레어는 늘 null). */
+    @Column(name = "promoted_at")
+    private Instant promotedAt;
+
+    /** 질문을 플레어로 바꾼 답변의 ID. 그 답변의 작성자가 이 플레어의 경험치를 받는다. */
+    @Column(name = "answer_message_id")
+    private Long answerMessageId;
+
+    /** 질문자가 마지막으로 본 메시지 ID. 다른 답변자에게 "질문자 확인 전/확인함"을 보여 준다. 시각은 남기지 않는다. */
+    @Column(name = "asker_seen_message_id")
+    private Long askerSeenMessageId;
+
+    /** 질문자가 "더 궁금해요"를 눌렀는지. 읽고도 채택하지 않은 이유가 "부족해서"임을 다른 답변자에게 알린다. */
+    @Column(name = "asker_wants_more", nullable = false)
+    private boolean askerWantsMore = false;
+
     public Flare(User author, String title, String content, FlareCategory category,
                  double latitude, double longitude, String countryCode, Duration ttl) {
         this.author = author;
@@ -168,6 +189,67 @@ public class Flare {
         this.updatedAt = this.expiresAt;
     }
 
+    /**
+     * 질문 핑. 분류는 질문자가 고르지 않으면 기타다 — 무슨 일인지 몰라서 묻는 것이라 분류를 강요하지 않는다.
+     * 본문은 비워 둔다. 플레어로 바뀌면 인정받은 답변이 본문이 된다({@link #promote}).
+     */
+    public static Flare question(User asker, String question, FlareCategory category,
+                                 double latitude, double longitude, String countryCode, Duration ttl) {
+        Flare flare = new Flare(asker, question, null, category, latitude, longitude, countryCode, ttl);
+        flare.kind = FlareKind.QUESTION;
+        return flare;
+    }
+
+    /** 아직 답을 기다리는 질문인지. */
+    public boolean isOpenQuestion() {
+        return kind == FlareKind.QUESTION && promotedAt == null;
+    }
+
+    public boolean isQuestion() {
+        return kind == FlareKind.QUESTION;
+    }
+
+    public boolean isPromoted() {
+        return promotedAt != null;
+    }
+
+    /**
+     * 답변이 인정받아 질문이 플레어로 바뀐다. 한 번만 일어난다 — 호출한 쪽이 플레어 행 잠금 안에서 {@link #isOpenQuestion}을 확인한다.
+     *
+     * <p>본문에는 그 답변을 옮긴다. 지도와 상세 화면이 대화를 열지 않고도 "무슨 일인지"를 보여 줄 수 있다.
+     * 수명은 이때부터 기본 수명을 다시 준다. 질문으로 기다린 시간 때문에 막 빛나기 시작한 플레어가 곧바로 꺼지면 안 된다.
+     * 다만 생성 시각 기준 상한은 그대로다(공감 연장과 같은 이유, {@link #applyConfirmation}).
+     */
+    public void promote(Long answerMessageId, String answer, Instant now, Duration ttl, Duration maxLifetime) {
+        this.promotedAt = now;
+        this.answerMessageId = answerMessageId;
+        this.content = answer;
+        this.askerWantsMore = false;
+        Instant renewed = now.plus(ttl);
+        Instant hardLimit = this.createdAt.plus(maxLifetime);
+        if (renewed.isAfter(this.expiresAt)) {
+            this.expiresAt = renewed.isAfter(hardLimit) ? hardLimit : renewed;
+        }
+        this.updatedAt = now;
+    }
+
+    /**
+     * 질문자가 여기까지 읽었다. 앞으로만 간다 — 늦게 도착한 요청이 "확인함"을 되돌리지 않게.
+     *
+     * @return 바뀌었으면 true. 바뀐 것만 전파한다.
+     */
+    public boolean markAskerSeen(Long messageId) {
+        if (messageId == null || (askerSeenMessageId != null && messageId <= askerSeenMessageId)) {
+            return false;
+        }
+        this.askerSeenMessageId = messageId;
+        return true;
+    }
+
+    public void setAskerWantsMore(boolean wantsMore) {
+        this.askerWantsMore = wantsMore;
+    }
+
     public boolean isExternal() {
         return origin != FlareOrigin.USER;
     }
@@ -190,7 +272,8 @@ public class Flare {
      * 개장일을 사용자가 "봤다"거나 "끝났다"고 확인할 수 없다.
      */
     public boolean acceptsConfirmations() {
-        return !isOfficialNotice();
+        // 답을 기다리는 질문에는 확인할 사실이 아직 없다. 플레어로 바뀐 뒤부터 받는다(D-28).
+        return !isOfficialNotice() && !isOpenQuestion();
     }
 
     /** 축제·행사 플레어. 운영 주체의 공식 안내를 옮긴 것이다(스키장 개장 등). */

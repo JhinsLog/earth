@@ -8,6 +8,12 @@ export type ConfirmationKind = 'SEEN' | 'ENDED' | 'DISPUTED'
  * FESTIVAL은 축제·행사(스키장 개장 등 공식 공지를 옮긴 일정). API는 V15 전의 값이라 배포가 엇갈린 몇 분 동안만 온다 — PUBLIC으로 다룬다.
  */
 export type FlareOrigin = 'USER' | 'PUBLIC' | 'FESTIVAL' | 'API'
+/**
+ * 처음에 무엇으로 만들어졌나(백엔드 FlareKind, D-28). FLARE는 본 사람이 바로 올린 정보 플레어, QUESTION은 궁금한 사람이 먼저 연
+ * 질문 핑이다. 질문은 답변이 "도움이 됐어요"를 받으면 플레어로 바뀌고(promotedAt), 그 뒤에도 QUESTION으로 남는다.
+ * 값이 없으면(백엔드가 먼저 배포되기 전의 응답) FLARE로 본다.
+ */
+export type FlareKind = 'FLARE' | 'QUESTION'
 
 /**
  * 플레어 하나. 서버가 상세를 줄 수 있는지에 따라 두 모양 중 하나로 온다.
@@ -24,6 +30,9 @@ export interface RestrictedFlare {
   expiresAt: string
   countryCode: string | null
   restricted: true
+  /** 위치만 받는 사람도 '?'를 그릴 수 있게 남긴다. */
+  kind?: FlareKind
+  promotedAt?: string | null
 }
 
 export interface DetailedFlare {
@@ -59,6 +68,20 @@ export interface DetailedFlare {
   chatOpen: boolean
   /** 사실 확인 버튼을 보여 주는지. 공식 안내를 옮긴 플레어(스키장 개장 등)는 false — 서버도 거절한다. */
   confirmationsOpen: boolean
+  kind?: FlareKind
+  /** 질문이 플레어로 바뀐 시각. kind가 QUESTION인데 null이면 아직 답을 기다리는 질문이다. */
+  promotedAt?: string | null
+  /** 질문을 플레어로 바꾼 답변의 ID. 본문(content)이 그 답변이다. */
+  answerMessageId?: number | null
+  /** 질문자가 마지막으로 본 메시지 ID. 이보다 작거나 같은 답변은 "질문자 확인함"이다. 시각은 주지 않는다. */
+  askerSeenMessageId?: number | null
+  /** 질문자가 "더 궁금해요"를 눌렀는지. */
+  askerWantsMore?: boolean
+}
+
+/** 아직 답을 기다리는 질문 핑인지. 지도에 '?'로 그리고, 사실 확인 대신 답변을 받는다. */
+export function isOpenQuestion(flare: Flare): boolean {
+  return flare.kind === 'QUESTION' && !flare.promotedAt
 }
 
 /**
@@ -88,6 +111,12 @@ export interface ChatMessage {
   nickname: string
   content: string
   createdAt: string
+  /** 질문 핑 답변의 "도움이 됐어요" 수(D-28). 질문이 아닌 대화에서는 0. */
+  helpfulCount?: number
+  /** 질문자가 "아니에요"로 접었는지. 줄을 긋고 접어 두되 펼쳐 볼 수 있다. */
+  folded?: boolean
+  /** 내가 "도움이 됐어요"를 눌렀는지. 실시간 전파로 온 값은 늘 false라 화면이 이전 값을 지킨다. */
+  helpfulByMe?: boolean
 }
 
 export interface RegionSubscription {
@@ -138,9 +167,15 @@ export const RESTRICTED_FLARE_COLOR = '#8a94a6'
 export const PUBLIC_FLARE_COLOR = '#f2f6ff'
 export const FESTIVAL_FLARE_COLOR = '#ffa6d9'
 export const VOLCANO_FLARE_COLOR = '#e0007a'
+/**
+ * 답을 기다리는 질문 핑의 색. 아직 아무도 답하지 않은 "물음"이라 빛나는 플레어의 색(무지개·흰색·분홍)과 겹치지 않는 차분한 청회색을
+ * 쓴다. 라스 맵은 이 색 위에 '?'를 그린다. 플레어로 바뀌면 분류 색으로 빛난다.
+ */
+export const QUESTION_FLARE_COLOR = '#9fb6d4'
 
 /** 플레어 하나의 표시 색. 라스 홈과 라스 맵이 같은 규칙을 쓴다. */
 export function flareColor(flare: Flare): string {
+  if (isOpenQuestion(flare)) return QUESTION_FLARE_COLOR
   if (flare.restricted) return RESTRICTED_FLARE_COLOR
   if (flare.category === 'VOLCANO') return VOLCANO_FLARE_COLOR
   if (flare.origin === 'FESTIVAL') return FESTIVAL_FLARE_COLOR
@@ -156,6 +191,7 @@ export const ALL_FLARE_COLORS = (): string[] => [
     PUBLIC_FLARE_COLOR,
     FESTIVAL_FLARE_COLOR,
     VOLCANO_FLARE_COLOR,
+    QUESTION_FLARE_COLOR,
   ]),
 ]
 

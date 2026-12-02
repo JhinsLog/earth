@@ -17,6 +17,7 @@ import com.earth.domain.user.UserRepository;
 import com.earth.dto.FlareCreateRequest;
 import com.earth.dto.FlareResponse;
 import com.earth.dto.FlareUpdateRequest;
+import com.earth.dto.QuestionCreateRequest;
 import com.earth.exception.EarthApiException;
 import com.earth.exception.ErrorCode;
 import com.earth.moderation.ContentModerator;
@@ -134,6 +135,45 @@ public class FlareService {
         // 잠금과 COUNT보다 먼저 한다. 걸릴 글이면 DB를 건드릴 이유가 없다.
         contentModerator.check(request.title(), request.content());
         requireUserSelectable(request.category());
+        checkRateLimit(author);
+
+        // 국가는 등록할 때 한 번만 판정한다. 12해리 최근접 판정은 거리 계산이라 조회 때마다 하기엔 무겁다.
+        String countryCode = countryBoundaryRepository.countryCodeAt(request.latitude(), request.longitude());
+        Flare flare = new Flare(author, request.title(), request.content(), request.category(),
+                request.latitude(), request.longitude(), countryCode,
+                Duration.ofMinutes(flareProperties.ttlMinutes()));
+        return saveAndAnnounce(flare);
+    }
+
+    /**
+     * 질문 핑을 연다(D-28). 그 자리에 없는 사람이 "무슨 일 있나요?"를 먼저 묻는다. 플레어와 같은 등록 한도를 함께 쓴다 —
+     * 질문과 플레어를 번갈아 올려 한도를 두 배로 쓰지 못하게.
+     *
+     * <p>질문자의 위치는 받지 않는다. 좌표는 "물어볼 자리"다. 답변자에게도 위치 조건이 없다(공감과 같은 원칙, {@link #confirm}).
+     */
+    @Transactional
+    public FlareResponse createQuestion(User asker, QuestionCreateRequest request) {
+        contentModerator.check(request.question());
+        FlareCategory category = request.category() == null ? FlareCategory.ETC : request.category();
+        requireUserSelectable(category);
+        checkRateLimit(asker);
+
+        String countryCode = countryBoundaryRepository.countryCodeAt(request.latitude(), request.longitude());
+        Flare question = Flare.question(asker, request.question(), category,
+                request.latitude(), request.longitude(), countryCode,
+                Duration.ofMinutes(flareProperties.ttlMinutes()));
+        return saveAndAnnounce(question);
+    }
+
+    private FlareResponse saveAndAnnounce(Flare flare) {
+        flareRepository.save(flare);
+        // 전파와 구독자 알림은 커밋된 뒤에 일어난다. 이유는 FlareChanged 주석 참고.
+        FlareResponse response = FlareResponse.from(flare);
+        events.publishEvent(FlareChanged.created(response));
+        return response;
+    }
+
+    private void checkRateLimit(User author) {
         // 검사 전에 작성자 행을 잠근다. 잠그지 않으면 같은 사용자의 요청 여러 개가 아래 COUNT를
         // 거의 동시에 실행해 전부 같은 값을 보고 통과한다(한도 5에 동시 요청 15개 → 11개 저장).
         // 도배를 막으려고 만든 제한이 정확히 도배 방식으로 뚫리는 셈이다.
@@ -151,18 +191,6 @@ public class FlareService {
                     "1시간에 최대 %d개까지 등록할 수 있습니다. 잠시 후 다시 시도해 주세요."
                             .formatted(flareProperties.maxPerHour()));
         }
-
-        // 국가는 등록할 때 한 번만 판정한다. 12해리 최근접 판정은 거리 계산이라 조회 때마다 하기엔 무겁다.
-        String countryCode = countryBoundaryRepository.countryCodeAt(request.latitude(), request.longitude());
-        Flare flare = new Flare(author, request.title(), request.content(), request.category(),
-                request.latitude(), request.longitude(), countryCode,
-                Duration.ofMinutes(flareProperties.ttlMinutes()));
-        flareRepository.save(flare);
-
-        // 전파와 구독자 알림은 커밋된 뒤에 일어난다. 이유는 FlareChanged 주석 참고.
-        FlareResponse response = FlareResponse.from(flare);
-        events.publishEvent(FlareChanged.created(response));
-        return response;
     }
 
     @Transactional
@@ -171,6 +199,10 @@ public class FlareService {
         contentModerator.check(request.title(), request.content());
         requireUserSelectable(request.category());
         Flare flare = getEditableOrThrow(actor, flareId);
+        // 질문 핑의 본문은 인정받은 답변이 들어갈 자리다. 질문자가 고치면 남의 답변을 바꿔 쓰게 된다.
+        if (flare.isQuestion()) {
+            throw new EarthApiException(ErrorCode.QUESTION_NOT_EDITABLE);
+        }
         flare.update(request.title(), request.content(), request.category());
 
         FlareResponse response = FlareResponse.from(flare);
@@ -307,7 +339,7 @@ public class FlareService {
      * <p>두 값 모두 "읽어서 계산하고 쓴다"라서, 잠그지 않으면 동시 공감이 서로를 덮어쓴다.
      * 사유는 {@code FlareRepository.findByIdForUpdate} 주석에 적어두었다.
      */
-    private Flare getVisibleForUpdateOrThrow(Long flareId) {
+    Flare getVisibleForUpdateOrThrow(Long flareId) {
         Flare flare = flareRepository.findByIdForUpdate(flareId)
                 .orElseThrow(() -> new EarthApiException(ErrorCode.FLARE_NOT_FOUND));
         if (!flare.isVisible()) {

@@ -96,3 +96,35 @@ export function createFlareSparkleImage(color: string): ImageData {
   ctx.fillRect(0, 0, FLARE_SPRITE_SIZE, FLARE_SPRITE_SIZE)
   return ctx.getImageData(0, 0, FLARE_SPRITE_SIZE, FLARE_SPRITE_SIZE)
 }
+
+/**
+ * 답을 기다리는 질문 핑의 '?'(D-28). 빛나는 플레어와 한눈에 갈라지도록 광선 없이 옅은 원판 위에 물음표만 그린다 — 아직 아무도
+ * 답하지 않은 "물음"이라 빛을 내지 않는다. 답이 인정받으면 이 자리에 분류 색 플레어가 대신 뜬다.
+ * 글자는 지도 글꼴(glyph) 대신 캔버스로 그린다. 스타일의 글꼴을 받기 전에도, 언어 설정과도 상관없이 같은 모양이다.
+ */
+export function createQuestionImage(color: string): ImageData {
+  const [ctx, c] = canvas2d()
+
+  const halo = ctx.createRadialGradient(c, c, 0, c, c, c * 0.62)
+  halo.addColorStop(0, rgba(color, 0.32))
+  halo.addColorStop(0.5, rgba(color, 0.12))
+  halo.addColorStop(1, rgba(color, 0))
+  ctx.fillStyle = halo
+  ctx.fillRect(0, 0, FLARE_SPRITE_SIZE, FLARE_SPRITE_SIZE)
+
+  ctx.beginPath()
+  ctx.arc(c, c, c * 0.3, 0, Math.PI * 2)
+  ctx.fillStyle = 'rgba(12, 24, 42, 0.85)'
+  ctx.fill()
+  ctx.lineWidth = 5
+  ctx.strokeStyle = rgba(color, 0.95)
+  ctx.stroke()
+
+  ctx.fillStyle = '#f2f6ff'
+  ctx.font = `700 ${Math.round(c * 0.42)}px system-ui, -apple-system, "Segoe UI", sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('?', c, c + c * 0.02)
+
+  return ctx.getImageData(0, 0, FLARE_SPRITE_SIZE, FLARE_SPRITE_SIZE)
+}

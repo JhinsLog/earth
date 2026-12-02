@@ -211,3 +211,46 @@
 .flare-panel__report-btn:hover {
   background: rgba(255, 92, 77, 0.18);
 }
+
+/* 질문 핑(D-28). */
+.flare-panel__answer-label {
+  color: #ffe9a3;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.flare-panel__question {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+
+.flare-panel__question-note,
+.flare-panel__question-more {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #9fb0c8;
+}
+
+.flare-panel__question-more {
+  color: #ffd27f;
+}
+
+.flare-panel__more-btn {
+  padding: 5px 12px;
+  border: 1px solid rgba(150, 190, 240, 0.35);
+  border-radius: 14px;
+  background: transparent;
+  color: #cfe4ff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.flare-panel__more-btn.is-on {
+  border-color: rgba(255, 210, 127, 0.75);
+  background: rgba(255, 210, 127, 0.12);
+  color: #ffd27f;
+}
