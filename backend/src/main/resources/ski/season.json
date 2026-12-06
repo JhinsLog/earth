@@ -12,7 +12,7 @@
       "source": {
         "name": "모나용평 공식 사이트 공지사항(2026-11-17)",
         "url": "https://www.yongpyong.co.kr/kor/guide/notice/read.do?noticeId=1701",
-        "checkedOn": "2026-11-17"
+        "checkedOn": "2026-12-07"
       }
     },
     {
@@ -20,12 +20,12 @@
       "name": "휘닉스 평창",
       "latitude": 37.57864,
       "longitude": 128.31635,
-      "opening": "2026-11-26",
+      "opening": "2026-11-22",
       "closing": null,
       "source": {
-        "name": "휘닉스 파크 공식 사이트 공지사항(2026-11-13)",
-        "url": "https://phoenixhnr.co.kr/page/customer/notice/14512",
-        "checkedOn": "2026-11-17"
+        "name": "MTN 머니투데이방송 보도(2026-11-20, 휘닉스파크 조기 개장 발표)",
+        "url": "https://news.mtn.co.kr/article/2026112015220686877",
+        "checkedOn": "2026-12-07"
       }
     },
     {
@@ -33,12 +33,12 @@
       "name": "하이원 스키장",
       "latitude": 37.19391,
       "longitude": 128.82935,
-      "opening": "2026-11-27",
+      "opening": "2026-11-24",
       "closing": null,
       "source": {
-        "name": "하이원리조트 공식 사이트 이벤트 안내(2026-11-11)",
-        "url": "https://www.high1.com/www/eventView.do?key=596&eventNo=1539",
-        "checkedOn": "2026-11-17"
+        "name": "MTN 머니투데이방송 보도(2026-11-20, 하이원 조기 개장 발표)",
+        "url": "https://news.mtn.co.kr/article/2026112015220686877",
+        "checkedOn": "2026-12-07"
       }
     },
     {
@@ -55,36 +55,52 @@
       "name": "비발디파크",
       "latitude": 37.64176,
       "longitude": 127.68746,
-      "opening": null,
+      "opening": "2026-11-27",
       "closing": null,
-      "source": null
+      "source": {
+        "name": "아시아경제 보도(2026-11-25, 소노인터내셔널 발표)",
+        "url": "https://view.asiae.co.kr/article/2026112510090697492",
+        "checkedOn": "2026-12-07"
+      }
     },
     {
       "id": "wellihilli",
       "name": "웰리힐리파크",
       "latitude": 37.48523,
       "longitude": 128.24593,
-      "opening": null,
+      "opening": "2026-12-04",
       "closing": null,
-      "source": null
+      "source": {
+        "name": "일간스포츠 보도(2026-12-01, 웰리힐리파크 발표)",
+        "url": "https://isplus.com/article/view/isp202612010099",
+        "checkedOn": "2026-12-07"
+      }
     },
     {
       "id": "elysian",
       "name": "엘리시안 강촌",
       "latitude": 37.81665,
       "longitude": 127.58714,
-      "opening": null,
+      "opening": "2026-11-28",
       "closing": null,
-      "source": null
+      "source": {
+        "name": "MTN 머니투데이방송 보도(2026-11-27, 엘리시안강촌 발표)",
+        "url": "https://news.mtn.co.kr/article/2026112712285238340",
+        "checkedOn": "2026-12-07"
+      }
     },
     {
       "id": "o2",
       "name": "오투리조트",
       "latitude": 37.17347,
       "longitude": 128.93829,
-      "opening": null,
+      "opening": "2026-11-26",
       "closing": null,
-      "source": null
+      "source": {
+        "name": "부영그룹 발표 보도(2026-11-26, 개장 당일)",
+        "url": "https://m.news.nate.com/view/20261126n40124",
+        "checkedOn": "2026-12-07"
+      }
     },
     {
       "id": "jisan",
@@ -114,7 +130,7 @@
       "source": {
         "name": "오크밸리 공식 사이트 공지사항(2026-09-09)",
         "url": "https://oakvalley.co.kr/customer-service/notice/3413102",
-        "checkedOn": "2026-11-17"
+        "checkedOn": "2026-12-07"
       }
     },
     {
@@ -122,9 +138,13 @@
       "name": "무주 덕유산 리조트",
       "latitude": 35.88159,
       "longitude": 127.73911,
-      "opening": null,
+      "opening": "2026-11-27",
       "closing": null,
-      "source": null
+      "source": {
+        "name": "메트로신문 보도(2026-11-27, 개장 당일)",
+        "url": "https://www.metroseoul.co.kr/article/20261127500125",
+        "checkedOn": "2026-12-07"
+      }
     },
     {
       "id": "edenvalley",

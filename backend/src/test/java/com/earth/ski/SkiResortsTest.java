@@ -71,9 +71,28 @@ class SkiResortsTest {
         String text = SkiResorts.content(season(OPENING, null), season(OPENING, null).resorts().getFirst());
         assertThat(text).isEqualTo("""
                 2026-27 시즌
-                개장 11월 27일(금) (리조트 공지 기준, 날씨에 따라 바뀔 수 있음)
+                개장 11월 27일(금) (리조트 발표 기준, 날씨에 따라 바뀔 수 있음)
                 폐장 발표 전
 
                 출처: 휘닉스 평창 공지""");
+    }
+
+    @Test
+    @DisplayName("다시 확인할 스키장: 개장일 미기재, 개장 전 7일 넘게 안 본 곳, 개장 뒤 폐장일 없이 30일 넘게 안 본 곳")
+    void needsRecheck() {
+        // SOURCE 확인일 11-20, 개장 11-27
+        assertThat(SkiResorts.needsRecheck(season(null, null), OPENING)).containsExactly("휘닉스 평창(개장일 미기재)");
+        assertThat(SkiResorts.needsRecheck(season(OPENING, null), LocalDate.of(2026, 11, 27))).isEmpty();
+        // 개장 전: 확인 뒤 7일까지는 괜찮고 8일째부터 알린다
+        SkiSeason later = season(LocalDate.of(2026, 12, 20), null);
+        assertThat(SkiResorts.needsRecheck(later, LocalDate.of(2026, 11, 27))).isEmpty();
+        assertThat(SkiResorts.needsRecheck(later, LocalDate.of(2026, 11, 28)))
+                .containsExactly("휘닉스 평창(마지막 확인 2026-11-20)");
+        // 개장 뒤: 30일까지 괜찮다
+        assertThat(SkiResorts.needsRecheck(season(OPENING, null), LocalDate.of(2026, 12, 20))).isEmpty();
+        assertThat(SkiResorts.needsRecheck(season(OPENING, null), LocalDate.of(2026, 12, 21))).hasSize(1);
+        // 폐장일까지 알면 더 볼 것이 없고, 시즌이 끝나면 아무것도 알리지 않는다
+        assertThat(SkiResorts.needsRecheck(season(OPENING, LocalDate.of(2027, 3, 1)), LocalDate.of(2027, 2, 1))).isEmpty();
+        assertThat(SkiResorts.needsRecheck(season(null, null), LocalDate.of(2027, 5, 1))).isEmpty();
     }
 }

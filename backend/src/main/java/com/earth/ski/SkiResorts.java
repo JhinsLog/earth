@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -71,12 +72,44 @@ public final class SkiResorts {
     static String content(SkiSeason season, SkiSeason.Resort resort) {
         StringBuilder text = new StringBuilder()
                 .append(season.season()).append(" 시즌\n")
-                .append("개장 ").append(day(resort.opening())).append(" (리조트 공지 기준, 날씨에 따라 바뀔 수 있음)\n")
+                .append("개장 ").append(day(resort.opening())).append(" (리조트 발표 기준, 날씨에 따라 바뀔 수 있음)\n")
                 .append("폐장 ").append(resort.closing() == null ? "발표 전" : day(resort.closing()))
                 .append("\n\n")
                 // 출처는 이름과 공지 날짜만 짧게 보인다. 주소와 확인한 날은 season.json에 남겨 두고 화면에는 싣지 않는다.
                 .append("출처: ").append(resort.source().name());
         return text.toString();
+    }
+
+    /** 개장 전 스키장의 출처를 이 날수보다 오래 보지 않았으면 다시 확인하라고 알린다. 조기 개장은 보통 1주 전쯤 발표된다. */
+    static final int RECHECK_BEFORE_OPENING_DAYS = 7;
+    /** 개장한 스키장은 폐장일 발표만 남아 덜 급하다. */
+    static final int RECHECK_AFTER_OPENING_DAYS = 30;
+
+    /**
+     * 사람이 다시 확인해야 할 스키장 이름. 스케줄러는 날짜를 제때 바꾸지만 날짜 자체는 사람이 적는다 — 2026-27 시즌에
+     * 휘닉스·하이원이 개장을 3~4일 앞당겼는데 파일이 그대로라 플레어가 그만큼 늦게 "개장"으로 바뀌었다. 기계가 틀리지
+     * 않아도 자료가 낡으면 틀린 플레어가 되므로, 낡은 것을 매일 로그로 드러낸다.
+     */
+    public static List<String> needsRecheck(SkiSeason season, LocalDate today) {
+        if (today.isAfter(season.validUntil())) {
+            return List.of();
+        }
+        List<String> names = new ArrayList<>();
+        for (SkiSeason.Resort resort : season.resorts()) {
+            if (resort.opening() == null) {
+                names.add(resort.name() + "(개장일 미기재)");
+                continue;
+            }
+            if (resort.closing() != null) {
+                continue;
+            }
+            boolean opened = !today.isBefore(resort.opening());
+            int limit = opened ? RECHECK_AFTER_OPENING_DAYS : RECHECK_BEFORE_OPENING_DAYS;
+            if (ChronoUnit.DAYS.between(resort.source().checkedOn(), today) > limit) {
+                names.add(resort.name() + "(마지막 확인 " + resort.source().checkedOn() + ")");
+            }
+        }
+        return names;
     }
 
     private static String day(LocalDate date) {

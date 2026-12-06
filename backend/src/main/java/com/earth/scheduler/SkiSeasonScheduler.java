@@ -78,6 +78,11 @@ public class SkiSeasonScheduler {
                 log.info("스키장 개장 정보 동기화: 표시 {}곳, 생성 {} · 갱신 {} · 종료 {}",
                         drafts.size(), result.created(), result.updated(), result.ended());
             }
+            // 날짜는 사람이 적는다. 낡은 자료는 기계가 제때 돌아도 틀린 플레어가 되므로 매일 드러낸다(Loki에서 검색).
+            List<String> stale = SkiResorts.needsRecheck(season, LocalDate.now(clock));
+            if (!stale.isEmpty()) {
+                log.warn("스키장 개장 정보 재확인 필요 {}곳: {}", stale.size(), String.join(", ", stale));
+            }
         } catch (RuntimeException e) {
             log.warn("스키장 개장 정보 동기화 실패. 다음 실행(다음 날 00:05)에 다시 시도합니다: {}", e.getMessage());
         }
