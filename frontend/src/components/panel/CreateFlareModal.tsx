@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { api } from '../../lib/api'
 import { FLARE_CATEGORY_LABEL, USER_FLARE_CATEGORIES, type Flare, type FlareCategory } from '../../types'
+import OnceTip from '../tip/OnceTip'
 import './CreateFlareModal.css'
 
 interface Props {
@@ -111,6 +112,10 @@ export default function CreateFlareModal({
             질문
           </button>
         </div>
+        <OnceTip id="create">
+          <strong>플레어</strong>는 지금 보고 있는 일, <strong>질문</strong>은 궁금한 일을 남깁니다. 질문은 "도움이 됐어요"를
+          받은 답변이 플레어가 됩니다.
+        </OnceTip>
         <h3>{mode === 'flare' ? '이 위치에서 무슨 일이 있었나요?' : '이 근처에서 무엇이 궁금한가요?'}</h3>
         <p className="create-modal__coords">
           {latitude.toFixed(4)}, {longitude.toFixed(4)}

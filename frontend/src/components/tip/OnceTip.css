@@ -1,0 +1,67 @@
+.once-tip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(159, 214, 255, 0.45);
+  background: rgba(20, 44, 78, 0.9);
+  color: #e3eefc;
+  font-size: 13px;
+  line-height: 1.5;
+  animation: once-tip-in 0.25s ease;
+}
+
+.once-tip strong {
+  color: #9fd6ff;
+  font-weight: 600;
+}
+
+.once-tip__text {
+  flex: 1;
+}
+
+.once-tip__ok {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #2f80ff;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 지도 위: 아래 한 줄 안내(home__hint, bottom 28px) 바로 위. 휴대폰은 양옆 16px 안에 들어온다. */
+.once-tip--floating {
+  position: absolute;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+@keyframes once-tip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 좁은 화면(휴대폰)에서는 오른쪽 아래 옵션·내 위치 단추(bottom 44~138px)와 겹친다. 상단바 바로 아래로 올린다. */
+@media (max-width: 560px) {
+  .once-tip--floating {
+    top: 76px;
+    bottom: auto;
+  }
+}

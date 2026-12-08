@@ -16,6 +16,8 @@ import { useSettingsStore } from '../store/settingsStore'
 import { useBlockStore } from '../store/blockStore'
 import { useQuakes } from '../hooks/useQuakes'
 import SettingsMenu from '../components/settings/SettingsMenu'
+import OnceTip from '../components/tip/OnceTip'
+import { markTipSeen } from '../components/tip/tipStorage'
 import { useDraftFlares } from '../hooks/useDraftFlares'
 import { useMyLocation } from '../hooks/useMyLocation'
 import { api } from '../lib/api'
@@ -279,6 +281,8 @@ export default function HomePage() {
       return
     }
     trackAction('flare.draft')
+    // 지도 말풍선이 알려 준 것을 해 봤으니 다시 띄우지 않는다.
+    markTipSeen('map')
     // 찍자마자 입력창을 연다. 예전엔 점만 찍히고 그 점을 다시 눌러야 열려, 처음 쓰는 사람은 다음에 할 일을 몰랐다
     // (2026-11-20). 취소로 닫아도 임시 플레어는 수명(5분) 동안 남아 다시 눌러 이어 쓸 수 있다.
     const draft = addDraft(latitude, longitude)
@@ -370,6 +374,18 @@ export default function HomePage() {
             />
           </Suspense>
         </div>
+      )}
+
+      {/*
+        지도에 처음 들어왔을 때 한 번(OnceTip). 어떻게 남기고 어떻게 보는지는 화면만 봐서는 알 수 없다. 첫 방문에 전체
+        사용법을 늘어놓는 대신 필요한 순간에만 알린다. 패널·등록 창이 열려 있으면 가리지 않게 접어 둔다.
+      */}
+      {view === 'map' && !waitingForMap && !selectedFlare && !selectedDraft && (
+        <OnceTip id="map" floating>
+          지도를 확대한 뒤 그 자리를 <strong>{TOUCH_DEVICE ? '길게 누르면' : '우클릭하면'}</strong> 플레어나 질문을
+          남길 수 있습니다. 빛나는 점을 누르면 내용과 대화가 열립니다.
+          {!user && ' 남기려면 로그인이 필요합니다.'}
+        </OnceTip>
       )}
 
       {loginHint && (

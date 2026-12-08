@@ -10,6 +10,7 @@ import {
   type DetailedFlare,
 } from '../../types'
 import ChatRoom from './ChatRoom'
+import OnceTip from '../tip/OnceTip'
 import './FlareDetailPanel.css'
 
 interface Props {
@@ -206,6 +207,12 @@ export default function FlareDetailPanel({ flare, onClose, onConfirmed }: Props)
       {/* 값이 없으면 보인다. 프론트가 백엔드보다 먼저 배포되면 옛 응답에는 confirmationsOpen이 없다. */}
       {flare.confirmationsOpen !== false && (
         <div className="flare-panel__confirm">
+          {/* 누를 수 있는 사람에게만, 처음 한 번. 무엇을 누르면 어떻게 되는지 버튼만 봐서는 모른다. */}
+          {canConfirm && (
+            <OnceTip id="confirm">
+              현장에 있다면 확인을 남겨 주세요. <strong>나도 봤어요</strong>가 쌓이면 플레어가 더 오래 남습니다.
+            </OnceTip>
+          )}
           <div className="flare-panel__confirm-row" role="group" aria-label="사실 확인">
             {CONFIRMATION_BUTTONS.map(({ kind, icon, label }) => (
               <button
