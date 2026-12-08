@@ -98,33 +98,30 @@ export function createFlareSparkleImage(color: string): ImageData {
 }
 
 /**
- * 답을 기다리는 질문 핑의 '?'(D-28). 빛나는 플레어와 한눈에 갈라지도록 광선 없이 옅은 원판 위에 물음표만 그린다 — 아직 아무도
- * 답하지 않은 "물음"이라 빛을 내지 않는다. 답이 인정받으면 이 자리에 분류 색 플레어가 대신 뜬다.
- * 글자는 지도 글꼴(glyph) 대신 캔버스로 그린다. 스타일의 글꼴을 받기 전에도, 언어 설정과도 상관없이 같은 모양이다.
+ * 답을 기다리는 질문(스파크)의 불씨(D-32). 플레어와 모양으로 갈리게 빛살을 하나도 그리지 않는다 — 빛살이 있으면 플레어,
+ * 없으면 아직 불이 붙지 않은 질문이다. 처음엔 '?' 원판이었으나(D-28) 빛 위에 글자를 얹은 모양이 지도의 빛과 어울리지 않았다.
+ * 색을 바꿔 두 장(밝은 불씨·어두운 불씨)을 올리고, 지도가 밝은 쪽의 투명도를 흔들어 숯불처럼 색이 오가게 한다.
+ * 답이 인정받으면 이 자리에 빛살이 있는 플레어가 대신 뜬다.
  */
-export function createQuestionImage(color: string): ImageData {
+export function createSparkImage(color: string): ImageData {
   const [ctx, c] = canvas2d()
-
-  const halo = ctx.createRadialGradient(c, c, 0, c, c, c * 0.62)
-  halo.addColorStop(0, rgba(color, 0.32))
-  halo.addColorStop(0.5, rgba(color, 0.12))
-  halo.addColorStop(1, rgba(color, 0))
-  ctx.fillStyle = halo
-  ctx.fillRect(0, 0, FLARE_SPRITE_SIZE, FLARE_SPRITE_SIZE)
-
+  ctx.globalCompositeOperation = 'lighter'
+  const glow = ctx.createRadialGradient(c, c, 0, c, c, c * 0.42)
+  glow.addColorStop(0, rgba(color, 0.55))
+  glow.addColorStop(0.5, rgba(color, 0.16))
+  glow.addColorStop(1, rgba(color, 0))
+  ctx.fillStyle = glow
   ctx.beginPath()
-  ctx.arc(c, c, c * 0.3, 0, Math.PI * 2)
-  ctx.fillStyle = 'rgba(12, 24, 42, 0.85)'
+  ctx.arc(c, c, c * 0.42, 0, Math.PI * 2)
   ctx.fill()
-  ctx.lineWidth = 5
-  ctx.strokeStyle = rgba(color, 0.95)
-  ctx.stroke()
-
-  ctx.fillStyle = '#f2f6ff'
-  ctx.font = `700 ${Math.round(c * 0.42)}px system-ui, -apple-system, "Segoe UI", sans-serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText('?', c, c + c * 0.02)
-
+  // 코어: 가운데만 데워진 흰빛, 가장자리는 불씨색. 플레어의 흰 코어보다 작고 어둡다.
+  const core = ctx.createRadialGradient(c, c, 0, c, c, c * 0.12)
+  core.addColorStop(0, 'rgba(255, 214, 170, 0.9)')
+  core.addColorStop(0.55, rgba(color, 0.9))
+  core.addColorStop(1, rgba(color, 0))
+  ctx.fillStyle = core
+  ctx.beginPath()
+  ctx.arc(c, c, c * 0.12, 0, Math.PI * 2)
+  ctx.fill()
   return ctx.getImageData(0, 0, FLARE_SPRITE_SIZE, FLARE_SPRITE_SIZE)
 }

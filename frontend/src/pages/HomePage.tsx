@@ -66,14 +66,15 @@ interface FlareFilter {
 }
 
 /**
- * 필터(D-31)를 통과하는가. 답을 기다리는 질문은 '질문' 스위치, 공공 정보·축제는 각자의 스위치, 사용자 플레어는 분류로 거른다.
- * 위치만 받는 플레어(restricted)는 분류·출처를 모르므로 '질문'만 따르고 나머지는 남긴다.
+ * 필터(D-31, D-32)를 통과하는가. 분류와 출처를 따로 거른다 — 둘 다 켜져 있어야 보인다. 그래서 '사고'를 끄면 사람이 남긴 사고와
+ * 공공 정보 교통사고가 함께 사라지고, '공공 정보'를 끄면 공공 정보가 분류와 상관없이 사라진다. 답을 기다리는 질문은 분류를
+ * 고르지 않았을 수 있어(기타) '질문' 스위치만 따른다. 위치만 받는 플레어(restricted)는 분류·출처를 모르므로 남긴다.
  */
 function passesFilter(flare: Flare, f: FlareFilter): boolean {
   if (isOpenQuestion(flare)) return f.questionFlares
   if (flare.restricted) return true
   if (!originShown(flare.origin, f.publicFlares, f.festivalFlares)) return false
-  return flare.origin !== 'USER' || !f.hiddenCategories.includes(flare.category)
+  return !f.hiddenCategories.includes(flare.category)
 }
 
 export default function HomePage() {

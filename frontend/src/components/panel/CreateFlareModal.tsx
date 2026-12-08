@@ -170,7 +170,7 @@ export default function CreateFlareModal({
               ))}
             </select>
             <p className="create-modal__hint">
-              지도에 '?'로 표시됩니다. 답변이 "도움이 됐어요"를 받으면 플레어로 바뀌어 빛납니다. 위치는 물어볼 자리이며, 내 위치는
+              지도에 빛살 없는 불씨로 표시됩니다. 답변이 "도움이 됐어요"를 받으면 플레어로 타오릅니다. 위치는 물어볼 자리이며, 내 위치는
               보내지 않습니다.
             </p>
           </>

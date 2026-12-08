@@ -30,7 +30,7 @@ export interface RestrictedFlare {
   expiresAt: string
   countryCode: string | null
   restricted: true
-  /** 위치만 받는 사람도 '?'를 그릴 수 있게 남긴다. */
+  /** 위치만 받는 사람도 질문의 불씨를 그릴 수 있게 남긴다. */
   kind?: FlareKind
   promotedAt?: string | null
 }
@@ -79,7 +79,7 @@ export interface DetailedFlare {
   askerWantsMore?: boolean
 }
 
-/** 아직 답을 기다리는 질문 핑인지. 지도에 '?'로 그리고, 사실 확인 대신 답변을 받는다. */
+/** 아직 답을 기다리는 질문인지. 지도에 빛살 없는 불씨로 그리고, 사실 확인 대신 답변을 받는다. */
 export function isOpenQuestion(flare: Flare): boolean {
   return flare.kind === 'QUESTION' && !flare.promotedAt
 }
@@ -168,10 +168,12 @@ export const PUBLIC_FLARE_COLOR = '#f2f6ff'
 export const FESTIVAL_FLARE_COLOR = '#ffa6d9'
 export const VOLCANO_FLARE_COLOR = '#e0007a'
 /**
- * 답을 기다리는 질문 핑의 색. 아직 아무도 답하지 않은 "물음"이라 빛나는 플레어의 색(무지개·흰색·분홍)과 겹치지 않는 차분한 청회색을
- * 쓴다. 라스 맵은 이 색 위에 '?'를 그린다. 플레어로 바뀌면 분류 색으로 빛난다.
+ * 답을 기다리는 질문(스파크)의 불씨색(D-32). 밝기·채도를 낮춘 구리색이라 밝고 선명한 분류 색과 갈리고, 승급하면 밝은 플레어로
+ * 타오른다. 라스 맵은 이 색과 QUESTION_EMBER_DIM_COLOR 사이를 오가게 그린다.
  */
-export const QUESTION_FLARE_COLOR = '#9fb6d4'
+export const QUESTION_FLARE_COLOR = '#b8613a'
+/** 불씨가 식은 쪽 색. 라스 맵의 불씨가 이 색과 QUESTION_FLARE_COLOR 사이를 오간다. */
+export const QUESTION_EMBER_DIM_COLOR = '#8f3024'
 
 /** 플레어 하나의 표시 색. 라스 홈과 라스 맵이 같은 규칙을 쓴다. */
 export function flareColor(flare: Flare): string {

@@ -51,3 +51,10 @@
   opacity: 0.4;
   cursor: default;
 }
+
+/* 분류·출처 묶음 이름. 옵션 창 제목보다 한 단계 작게. */
+.filter__group {
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: #8fa3bf;
+}

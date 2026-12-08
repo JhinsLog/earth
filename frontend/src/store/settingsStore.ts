@@ -29,11 +29,11 @@ interface SettingsState {
   setMoonlight: (level: number) => void
   /**
    * 필터: 숨길 사용자 플레어 분류. 지도에 글자·그림을 붙이지 않고 빛만 두는 대신(D-31), 보고 싶은 것만 남기게 한다.
-   * 공공 정보·축제는 위의 두 스위치가 맡고, 이 목록은 사용자 플레어에만 쓴다. 비어 있으면 모두 보인다.
+   * 출처와 상관없이 모든 플레어에 쓴다(공공 정보 교통사고도 '사고'). 출처는 위의 두 스위치가 따로 맡는다(D-32). 비어 있으면 모두 보인다.
    */
   hiddenCategories: FlareCategory[]
   setCategoryShown: (category: FlareCategory, shown: boolean) => void
-  /** 필터: 답을 기다리는 질문('?')을 보일지. 기본은 켠다. */
+  /** 필터: 답을 기다리는 질문(불씨)을 보일지. 기본은 켠다. */
   questionFlares: boolean
   setQuestionFlares: (on: boolean) => void
   /** 필터를 모두 켠 처음 상태로. */

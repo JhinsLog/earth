@@ -13,7 +13,7 @@ import {
   FLARE_SPRITE_PIXEL_RATIO,
   createFlareBodyImage,
   createFlareSparkleImage,
-  createQuestionImage,
+  createSparkImage,
 } from './flareTexture'
 import { createDaylightLayer, isNight, lastNightTextureSize } from './mapDaylightLayer'
 import { addSubwayLayer, ensureSubwayData, setSubwayVisible } from './subwayLayer'
@@ -58,6 +58,7 @@ import {
 import {
   ALL_FLARE_COLORS,
   FLARE_CATEGORY_LABEL,
+  QUESTION_EMBER_DIM_COLOR,
   QUESTION_FLARE_COLOR,
   flareColor,
   isOpenQuestion,
@@ -89,9 +90,12 @@ const PARIS_EVENTS_ATTRIBUTION =
 /** 공감이 이 수를 넘어도 플레어가 더 커지지는 않는다. 하나가 화면을 뒤덮지 않도록. */
 const CONFIRM_BOOST_MAX = 10
 /** 클릭 판정을 받는 레이어 — 넓은 오라와 중앙 코어만으로 충분하다. */
-/** 답을 기다리는 질문 핑의 '?'(D-28). 플레어 레이어와 같은 소스에서 question 속성으로 갈라 그린다. */
+/** 답을 기다리는 질문의 불씨(D-28, D-32에서 '?'를 불씨로). 플레어 레이어와 같은 소스에서 question 속성으로 갈라 그린다. */
 const QUESTION_IMAGE = 'earth-flare-question'
+const QUESTION_HOT_IMAGE = 'earth-flare-question-hot'
 const QUESTION_LAYER_ID = 'flares-question'
+/** 질문 불씨의 밝은 쪽. 투명도를 흔들어 어두운 불씨(QUESTION_LAYER_ID) 위에서 색이 오가게 한다. 클릭은 아래 레이어가 받는다. */
+const QUESTION_HOT_LAYER_ID = 'flares-question-hot'
 const FLARE_CLICK_LAYER_IDS = ['flares-aura-layer', 'flares-body', QUESTION_LAYER_ID] as const
 const DRAFT_CLICK_LAYER_IDS = ['drafts-aura-layer', 'drafts-body'] as const
 
@@ -223,13 +227,10 @@ function flarePreviewContent(flare: Flare): HTMLElement {
     line('flare-preview__title', '로그인하면 자세히 볼 수 있습니다')
     return root
   }
-  const kind = isOpenQuestion(flare)
-    ? '질문'
-    : flare.origin === 'FESTIVAL'
-      ? '축제·행사'
-      : flare.origin === 'PUBLIC' || flare.origin === 'API'
-        ? '공공 정보'
-        : FLARE_CATEGORY_LABEL[flare.category]
+  // 분류와 출처를 함께 보인다(예: "사고 · 공공 정보"). 사람이 본 것과 기관이 발표한 것은 믿을 근거가 달라 출처를 숨기지 않는다.
+  const source =
+    flare.origin === 'FESTIVAL' ? ' · 축제·행사' : flare.origin === 'PUBLIC' || flare.origin === 'API' ? ' · 공공 정보' : ''
+  const kind = isOpenQuestion(flare) ? '질문' : FLARE_CATEGORY_LABEL[flare.category] + source
   line('flare-preview__kind', kind)
   line('flare-preview__title', flare.title)
   return root
@@ -321,7 +322,7 @@ function toFlareGeoJson(flares: Flare[]) {
         id: flare.id,
         // 사용자 플레어는 분류 색, 공공 정보·축제·화산은 무지개 밖의 색, 위치만 아는 플레어는 회색(flareColor).
         color: flareColor(flare),
-        // 답을 기다리는 질문은 빛나는 플레어 레이어가 아니라 '?' 레이어가 그린다.
+        // 답을 기다리는 질문은 빛나는 플레어 레이어가 아니라 불씨 레이어가 그린다.
         question: isOpenQuestion(flare),
         // 목격자가 많을수록 밝고 크게. 신뢰도를 라스 위에서 바로 읽을 수 있게 한다.
         // 상한을 두는 이유는 공감이 많은 플레어 하나가 화면을 뒤덮지 않게 하기 위함이다.
@@ -785,7 +786,10 @@ export default function MapGlobe({
 
     map.on('load', () => {
       if (!map.hasImage(QUESTION_IMAGE)) {
-        map.addImage(QUESTION_IMAGE, createQuestionImage(QUESTION_FLARE_COLOR), {
+        map.addImage(QUESTION_IMAGE, createSparkImage(QUESTION_EMBER_DIM_COLOR), {
+          pixelRatio: FLARE_SPRITE_PIXEL_RATIO,
+        })
+        map.addImage(QUESTION_HOT_IMAGE, createSparkImage(QUESTION_FLARE_COLOR), {
           pixelRatio: FLARE_SPRITE_PIXEL_RATIO,
         })
       }
@@ -850,6 +854,18 @@ export default function MapGlobe({
         filter: ['==', ['get', 'question'], true],
         layout: {
           'icon-image': QUESTION_IMAGE,
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.36, 10, 0.62],
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+      })
+      map.addLayer({
+        id: QUESTION_HOT_LAYER_ID,
+        type: 'symbol',
+        source: FLARES_SOURCE_ID,
+        filter: ['==', ['get', 'question'], true],
+        layout: {
+          'icon-image': QUESTION_HOT_IMAGE,
           'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.36, 10, 0.62],
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
@@ -928,7 +944,7 @@ export default function MapGlobe({
         })
       })
 
-      // 미리보기: 마우스 아래의 플레어를 한 번에 찾는다. 빛무리·본체·'?' 레이어가 겹쳐 있어 레이어마다 mouseenter를 받으면
+      // 미리보기: 마우스 아래의 플레어를 한 번에 찾는다. 빛무리·본체·불씨 레이어가 겹쳐 있어 레이어마다 mouseenter를 받으면
       // 같은 플레어에 여러 번 열고 닫는다. 같은 플레어 위에서 움직이는 동안은 다시 만들지 않는다.
       if (CAN_HOVER) {
         const preview = new maplibregl.Popup({
@@ -1117,6 +1133,16 @@ export default function MapGlobe({
         '+', 0.18, ['*', 0.82, ['^', ['max', 0, wave], 2]],
       ] as never)
       map.setPaintProperty('flares-body', 'icon-opacity', ['+', 0.88, ['*', 0.12, wave]] as never)
+      // 질문 불씨: 박자가 다른 사인 둘을 겹쳐 숯불처럼 불규칙하게 데워졌다 식는다. 플레어의 짧은 번쩍임과 움직임으로도 갈린다.
+      if (map.getLayer(QUESTION_HOT_LAYER_ID)) {
+        const phase = ['coalesce', ['get', 'phase'], 0]
+        const ember = [
+          '+',
+          ['*', 0.6, ['sin', ['+', ['*', t, 2.3], phase]]],
+          ['*', 0.4, ['sin', ['+', ['*', t, 5.9], ['*', phase, 2]]]],
+        ]
+        map.setPaintProperty(QUESTION_HOT_LAYER_ID, 'icon-opacity', ['+', 0.5, ['*', 0.5, ember]] as never)
+      }
     }
 
     let rafId: number

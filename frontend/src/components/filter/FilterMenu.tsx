@@ -85,6 +85,8 @@ export default function FilterMenu({ hiddenCount }: Props) {
       {open && (
         <div className="settings__panel" role="dialog" aria-label="필터">
           <div className="settings__title">필터</div>
+          {/* 분류와 출처는 따로 거른다(D-32). 둘 다 켜져 있어야 보인다. */}
+          <div className="filter__group">분류</div>
           <div className="settings__rows">
             {USER_FLARE_CATEGORIES.map((category) =>
               row(category, FLARE_CATEGORY_LABEL[category], !hiddenCategories.includes(category), (on) =>
@@ -93,6 +95,7 @@ export default function FilterMenu({ hiddenCount }: Props) {
             )}
           </div>
           <div className="filter__divider" />
+          <div className="filter__group">출처</div>
           <div className="settings__rows">
             {row('question', '질문', questionFlares, setQuestionFlares)}
             {row('public', '공공 정보', publicFlares, setPublicFlares)}
