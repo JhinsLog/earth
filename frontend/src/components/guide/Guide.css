@@ -1,0 +1,156 @@
+/* 가이드는 모든 화면 요소(상단바 10, 옵션 11, 등록 창 20) 위에 뜬다. */
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+/* 화면 전체를 흐리게. 비출 자리가 있으면 clip-path로 그 자리만 뚫는다(Guide.tsx holeClipPath). */
+.guide__veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 8, 16, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: guide-fade 0.25s ease;
+}
+
+.guide__spot {
+  position: absolute;
+  border-radius: 14px;
+  border: 2px solid rgba(159, 214, 255, 0.9);
+  box-shadow: 0 0 0 4px rgba(159, 214, 255, 0.18), 0 0 24px rgba(159, 214, 255, 0.35);
+  pointer-events: none;
+  transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+
+.guide__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 18px 20px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(10, 16, 28, 0.94);
+  color: #dbe4f0;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  animation: guide-fade 0.25s ease;
+}
+
+/* PC: 비추는 단추 옆에 붙인다. 위치는 Guide.tsx가 정한다. */
+.guide__card--anchored {
+  top: auto;
+  left: auto;
+  transform: none;
+}
+
+/* 휴대폰: 엄지가 닿는 아래쪽에 전체 폭으로. 비추는 단추(오른쪽 아래 옵션)를 가리지 않게 그보다 위에 둔다. */
+@media (pointer: coarse) {
+  .guide__card {
+    top: auto;
+    left: 16px;
+    right: 16px;
+    bottom: 110px;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+}
+
+.guide__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.guide__count {
+  font-size: 12px;
+  color: #8fa3bf;
+  letter-spacing: 0.04em;
+}
+
+.guide__x {
+  border: none;
+  background: none;
+  color: #8fa3bf;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.guide__title {
+  margin: 6px 0 8px;
+  font-size: 18px;
+  color: #f2f6fc;
+}
+
+.guide__body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.guide__body strong {
+  color: #9fd6ff;
+  font-weight: 600;
+}
+
+.guide__dots {
+  display: flex;
+  gap: 6px;
+  margin: 14px 0 12px;
+}
+
+.guide__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: background 0.15s ease, width 0.15s ease;
+}
+
+.guide__dot.is-on {
+  width: 16px;
+  border-radius: 3px;
+  background: #9fd6ff;
+}
+
+.guide__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.guide__prev,
+.guide__next {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.guide__prev {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: transparent;
+  color: #dbe4f0;
+}
+
+.guide__next {
+  border: none;
+  background: #2f80ff;
+  color: #fff;
+  font-weight: 600;
+}
+
+@keyframes guide-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

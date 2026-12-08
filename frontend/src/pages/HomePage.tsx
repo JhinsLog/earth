@@ -16,6 +16,7 @@ import { useSettingsStore } from '../store/settingsStore'
 import { useBlockStore } from '../store/blockStore'
 import { useQuakes } from '../hooks/useQuakes'
 import SettingsMenu from '../components/settings/SettingsMenu'
+import Guide from '../components/guide/Guide'
 import { useDraftFlares } from '../hooks/useDraftFlares'
 import { useMyLocation } from '../hooks/useMyLocation'
 import { api } from '../lib/api'
@@ -418,6 +419,8 @@ export default function HomePage() {
           }}
         />
       )}
+
+      <Guide />
     </div>
   )
 }
