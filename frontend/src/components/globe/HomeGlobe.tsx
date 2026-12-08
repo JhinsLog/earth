@@ -296,6 +296,17 @@ const ATMOSPHERE_FRAGMENT = /* glsl */ `
   }
 `
 
+// 지평선 가까이의 표식을 서서히 지운다. 점 스프라이트는 가운데 한 점의 깊이로만 가려지므로, 지평선 바로 앞의 표식은 그림 전체가
+// 그려져 지구 가장자리 밖 우주로 삐져나와 떠 보였다(2026-12-08). 지구 중심이 원점이라 위치가 곧 지표의 법선이다.
+// facing은 표식이 카메라를 정면으로 볼수록 1, 지평선에서 0. 지구 뒤편(음수)은 원래대로 지구가 깊이로 가린다.
+const LIMB_FADE = /* glsl */ `
+  float limbFade() {
+    vec3 world = (modelMatrix * vec4(position, 1.0)).xyz;
+    float facing = dot(normalize(world), normalize(cameraPosition - world));
+    return smoothstep(0.02, 0.24, facing);
+  }
+`
+
 const FLARE_VERTEX = /* glsl */ `
   attribute vec3 color;
   attribute float phase;
@@ -306,8 +317,11 @@ const FLARE_VERTEX = /* glsl */ `
   varying vec3 vColor;
   varying float vWave;
   varying float vFlash;
+  varying float vLimb;
+  ${LIMB_FADE}
   void main() {
     vColor = color;
+    vLimb = limbFade();
     // 플레어마다 위상과 속도를 달리해 동시에 깜빡이지 않게 한다. 지도 플레어(MapGlobe updateTwinkle)와 같은 모양의 파동:
     // 양수 쪽만 제곱해 짧게 번쩍이고 대부분은 은은하다.
     vWave = sin(time * (1.1 + phase * 1.4) + phase * 6.2831);
@@ -316,7 +330,8 @@ const FLARE_VERTEX = /* glsl */ `
     // 정면(카메라에서 가장 가까운 지표) 기준 26px. 긴 광선이 이 칸 끝까지 뻗는다. 가장자리로 갈수록 멀어져 조금 작아진다.
     // 거리로만 나누면 카메라가 멀어 플레어가 5px 남짓이 되어 밝은 낮 지역에서 보이지 않았다.
     // 44px였을 때는 서울의 플레어 수십 개가 첫 화면 배율에서 한 점에 겹치고, 더하기 합성이라 거대한 빛덩이 하나로 보였다.
-    gl_PointSize = scale * 26.0 * pixelRatio * frontDistance / -mv.z;
+    // 지평선으로 갈수록 조금 작게도 한다. 흐려지기만 하면 큰 빛무리가 가장자리 밖으로 옅게 남는다.
+    gl_PointSize = scale * 26.0 * pixelRatio * frontDistance / -mv.z * mix(0.5, 1.0, vLimb);
     gl_Position = projectionMatrix * mv;
   }
 `
@@ -327,6 +342,7 @@ const FLARE_FRAGMENT = /* glsl */ `
   varying vec3 vColor;
   varying float vWave;
   varying float vFlash;
+  varying float vLimb;
 
   // a 방향으로 뻗는 광선. b는 광선에 수직인 거리.
   float ray(float a, float b, float len, float width) {
@@ -346,7 +362,7 @@ const FLARE_FRAGMENT = /* glsl */ `
     float longRays = (ray(p.x, p.y, 0.5, 60.0) + ray(p.y, p.x, 0.5, 60.0)) * (0.2 + 0.8 * vFlash);
     vec3 col = vColor * (glow + rim + shortRays * 0.7 + longRays * 0.6)
              + vec3(1.0) * (core + shortRays * 0.35 + longRays * 0.55);
-    col *= 0.9 + 0.1 * vWave;
+    col *= (0.9 + 0.1 * vWave) * vLimb;
     if (max(col.r, max(col.g, col.b)) < 0.004) discard;
     gl_FragColor = vec4(col, 1.0);
   }
@@ -370,9 +386,12 @@ const QUAKE_VERTEX = /* glsl */ `
   varying vec4 vLook;
   varying float vPeriod;
   varying float vSize;
+  varying float vLimb;
+  ${LIMB_FADE}
   void main() {
     vLook = look;
     vPeriod = period;
+    vLimb = limbFade();
     vSize = 2.0 * (look.x + ${QUAKE_SPRITE_MARGIN_PX.toFixed(1)});
     gl_PointSize = vSize * pixelRatio;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -384,6 +403,7 @@ const QUAKE_FRAGMENT = /* glsl */ `
   varying vec4 vLook;
   varying float vPeriod;
   varying float vSize;
+  varying float vLimb;
   void main() {
     // 스프라이트 중심에서의 거리(CSS px).
     float r = length(gl_PointCoord - 0.5) * vSize;
@@ -399,6 +419,8 @@ const QUAKE_FRAGMENT = /* glsl */ `
     float halo = exp(-(r * r) / (dotR * dotR * 2.6 * 2.6 / 3.0));
     vec3 col = ${glslColor(QUAKE_WARM)} * (halo * 0.6 + rings * 0.9) * vLook.z
              + ${glslColor(QUAKE_CORE)} * core * max(0.6, vLook.z);
+    // 퍼지는 원은 지구 가장자리 밖까지 닿기 쉬워 플레어보다 먼저 지운다(제곱).
+    col *= vLimb * vLimb;
     if (max(col.r, max(col.g, col.b)) < 0.003) discard;
     gl_FragColor = vec4(col, 1.0);
   }
