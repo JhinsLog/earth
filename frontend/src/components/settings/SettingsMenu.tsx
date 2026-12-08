@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSettingsStore } from '../../store/settingsStore'
 import { trackAction } from '../../lib/telemetry'
-import { openGuide } from '../guide/openGuide'
 import './SettingsMenu.css'
 
 /**
@@ -139,16 +138,6 @@ export default function SettingsMenu() {
             />
           </label>
           </div>
-          {/* 처음 방문 때 한 번 뜨는 가이드를 다시 여는 자리. 옵션을 닫고 연다(가이드가 옵션 단추를 비춘다). */}
-          <button
-            className="settings__guide"
-            onClick={() => {
-              setOpen(false)
-              openGuide()
-            }}
-          >
-            가이드
-          </button>
         </div>
       )}
     </div>
