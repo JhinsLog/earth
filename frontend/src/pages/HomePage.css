@@ -110,12 +110,18 @@
   color: #8fd3ff;
 }
 
-/* 옵션 단추(SettingsMenu). 지도의 '내 위치' 단추가 이 위에 쌓인다(MapGlobe.css .my-location-btn). */
+/*
+ * 필터(위)와 옵션(아래) 단추. 세로로 쌓는다 — 옆으로 놓으면 휴대폰 폭에서 가운데 아래 안내 문구(home__hint)와 겹친다.
+ * 지도의 '내 위치' 단추가 이 위에 쌓인다(MapGlobe.css .my-location-btn).
+ */
 .home__options {
   position: absolute;
   right: 16px;
   bottom: 44px;
   z-index: 11;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 /* 상세 패널이 열리면 '내 위치'와 함께 패널 폭만큼 비켜 간다(FlareDetailPanel 360px + 16px). */

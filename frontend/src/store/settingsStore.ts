@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { trackAction } from '../lib/telemetry'
+import type { FlareCategory } from '../types'
 
 interface SettingsState {
   /** 홈 라스 밤 지역의 도시 불빛. 플레어와 겹쳐 보여 기본은 끈다. 밤 지역의 도시 위치를 찾을 때 켠다. */
@@ -26,6 +27,17 @@ interface SettingsState {
    */
   moonlight: number
   setMoonlight: (level: number) => void
+  /**
+   * 필터: 숨길 사용자 플레어 분류. 지도에 글자·그림을 붙이지 않고 빛만 두는 대신(D-31), 보고 싶은 것만 남기게 한다.
+   * 공공 정보·축제는 위의 두 스위치가 맡고, 이 목록은 사용자 플레어에만 쓴다. 비어 있으면 모두 보인다.
+   */
+  hiddenCategories: FlareCategory[]
+  setCategoryShown: (category: FlareCategory, shown: boolean) => void
+  /** 필터: 답을 기다리는 질문('?')을 보일지. 기본은 켠다. */
+  questionFlares: boolean
+  setQuestionFlares: (on: boolean) => void
+  /** 필터를 모두 켠 처음 상태로. */
+  resetFilters: () => void
 }
 
 const CITY_LIGHTS_KEY = 'earth:cityLights'
@@ -33,6 +45,8 @@ const PUBLIC_FLARES_KEY = 'earth:publicFlares'
 const FESTIVAL_FLARES_KEY = 'earth:festivalFlares'
 const SUBWAY_LINES_KEY = 'earth:subwayLines'
 const AUTO_ROTATE_KEY = 'earth:autoRotate'
+const HIDDEN_CATEGORIES_KEY = 'earth:hiddenCategories'
+const QUESTION_FLARES_KEY = 'earth:questionFlares'
 
 // 화면 취향일 뿐이라 브라우저에만 둔다. 저장소를 못 쓰는 환경(사생활 보호 창 등)에서는 기본값으로 동작한다.
 function readCityLights(): boolean {
@@ -49,6 +63,23 @@ function readOnByDefault(key: string): boolean {
     return localStorage.getItem(key) !== 'off'
   } catch {
     return true
+  }
+}
+
+function readHiddenCategories(): FlareCategory[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(HIDDEN_CATEGORIES_KEY) ?? '[]')
+    return Array.isArray(parsed) ? parsed.filter((v): v is FlareCategory => typeof v === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function saveHiddenCategories(categories: FlareCategory[]) {
+  try {
+    localStorage.setItem(HIDDEN_CATEGORIES_KEY, JSON.stringify(categories))
+  } catch {
+    // 이번 방문 동안만 적용된다.
   }
 }
 
@@ -93,4 +124,28 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   },
   moonlight: 0,
   setMoonlight: (level) => set({ moonlight: Math.min(1, Math.max(0, level)) }),
+  hiddenCategories: readHiddenCategories(),
+  setCategoryShown: (category, shown) =>
+    set((state) => {
+      const next = shown
+        ? state.hiddenCategories.filter((c) => c !== category)
+        : [...new Set([...state.hiddenCategories, category])]
+      trackAction('filter.change', { key: category, on: shown })
+      saveHiddenCategories(next)
+      return { hiddenCategories: next }
+    }),
+  questionFlares: readOnByDefault(QUESTION_FLARES_KEY),
+  setQuestionFlares: (on) => {
+    trackAction('filter.change', { key: 'question', on })
+    save(QUESTION_FLARES_KEY, on)
+    set({ questionFlares: on })
+  },
+  resetFilters: () => {
+    trackAction('filter.reset')
+    saveHiddenCategories([])
+    save(QUESTION_FLARES_KEY, true)
+    save(PUBLIC_FLARES_KEY, true)
+    save(FESTIVAL_FLARES_KEY, true)
+    set({ hiddenCategories: [], questionFlares: true, publicFlares: true, festivalFlares: true })
+  },
 }))

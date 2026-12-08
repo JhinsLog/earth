@@ -84,12 +84,12 @@
 }
 
 /* ── 내 위치로 이동 ────────────────────────────────────────────────
-   지도 사이트의 GPS 버튼과 같은 자리(우하단)에 둔다. 옵션 단추(HomePage.css .home__options, bottom 44px)
-   위에 쌓는다: 44 + 42(단추) + 10(간격). */
+   지도 사이트의 GPS 버튼과 같은 자리(우하단)에 둔다. 옵션·필터 단추(HomePage.css .home__options, bottom 44px,
+   단추 둘이 세로로 쌓임) 위에 쌓는다: 44 + 42 + 10 + 42(단추 둘과 간격) + 10(간격). */
 .my-location-btn {
   position: absolute;
   right: 16px;
-  bottom: 96px;
+  bottom: 148px;
   z-index: 4;
 
   display: grid;
@@ -136,7 +136,7 @@
 .my-location-note {
   position: absolute;
   right: 16px;
-  bottom: 146px;
+  bottom: 198px;
   z-index: 4;
 
   max-width: 260px;
@@ -212,4 +212,39 @@
   margin-top: 8px;
   color: #8793a8;
   font-size: 11px;
+}
+
+/* 플레어 미리보기(마우스를 올렸을 때, D-31). 지진 팝업과 같은 어두운 판이고, 마우스를 가로채지 않는다. */
+.flare-preview {
+  pointer-events: none;
+}
+
+.flare-preview .maplibregl-popup-content {
+  background: rgba(12, 16, 26, 0.92);
+  color: #e6ebf5;
+  border: 1px solid rgba(223, 232, 245, 0.25);
+  border-radius: 10px;
+  padding: 8px 12px;
+  backdrop-filter: blur(6px);
+}
+
+.flare-preview .maplibregl-popup-tip {
+  display: none;
+}
+
+.flare-preview__kind {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #8fa3bf;
+}
+
+/* 제목은 한 줄만. 넘치면 말줄임 — 전부 보려면 눌러서 연다. */
+.flare-preview__title {
+  max-width: 216px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f2f6ff;
 }

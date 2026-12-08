@@ -57,6 +57,7 @@ import {
 } from '../../lib/geolocate'
 import {
   ALL_FLARE_COLORS,
+  FLARE_CATEGORY_LABEL,
   QUESTION_FLARE_COLOR,
   flareColor,
   isOpenQuestion,
@@ -202,6 +203,40 @@ function quakePopupContent(quake: Quake): HTMLElement {
   line('quake-popup__source', `출처: ${source} (${formatQuakeTime(quake.announcedAt)} ${source === '기상청' ? '발표' : '갱신'})`)
   return root
 }
+
+/**
+ * 마우스를 올렸을 때의 미리보기(D-31). 지도에는 플레어에 글자·그림을 붙이지 않으므로, 마우스가 있는 기기에서는 올려 보는 것으로
+ * 무슨 일인지 먼저 알 수 있게 한다. 분류와 제목 한 줄만 보인다 — 내용과 대화는 눌러서 연다.
+ * 사용자가 쓴 글이라 HTML이 아니라 textContent로 넣는다.
+ */
+function flarePreviewContent(flare: Flare): HTMLElement {
+  const root = document.createElement('div')
+  root.className = 'flare-preview__body'
+  const line = (className: string, text: string) => {
+    const el = document.createElement('div')
+    el.className = className
+    el.textContent = text
+    root.appendChild(el)
+  }
+  if (flare.restricted) {
+    line('flare-preview__kind', isOpenQuestion(flare) ? '질문' : '플레어')
+    line('flare-preview__title', '로그인하면 자세히 볼 수 있습니다')
+    return root
+  }
+  const kind = isOpenQuestion(flare)
+    ? '질문'
+    : flare.origin === 'FESTIVAL'
+      ? '축제·행사'
+      : flare.origin === 'PUBLIC' || flare.origin === 'API'
+        ? '공공 정보'
+        : FLARE_CATEGORY_LABEL[flare.category]
+  line('flare-preview__kind', kind)
+  line('flare-preview__title', flare.title)
+  return root
+}
+
+/** 마우스를 올릴 수 있는 기기인가. 휴대폰·태블릿은 누르면 바로 패널이 열리니 미리보기가 필요 없다. */
+const CAN_HOVER = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
 /**
  * 소스가 준비된 뒤 콜백을 실행하고, 정리 함수를 돌려준다.
@@ -892,6 +927,37 @@ export default function MapGlobe({
           map.getCanvas().style.cursor = ''
         })
       })
+
+      // 미리보기: 마우스 아래의 플레어를 한 번에 찾는다. 빛무리·본체·'?' 레이어가 겹쳐 있어 레이어마다 mouseenter를 받으면
+      // 같은 플레어에 여러 번 열고 닫는다. 같은 플레어 위에서 움직이는 동안은 다시 만들지 않는다.
+      if (CAN_HOVER) {
+        const preview = new maplibregl.Popup({
+          className: 'flare-preview',
+          closeButton: false,
+          closeOnClick: false,
+          maxWidth: '240px',
+          offset: 18,
+        })
+        let previewId: number | null = null
+        const hidePreview = () => {
+          previewId = null
+          preview.remove()
+        }
+        map.on('mousemove', (e: MapMouseEvent) => {
+          const hit = map.queryRenderedFeatures(e.point, { layers: [...FLARE_CLICK_LAYER_IDS] })[0]
+          const id = Number(hit?.properties?.id)
+          if (!Number.isFinite(id)) return hidePreview()
+          if (id === previewId) return
+          const flare = flaresRef.current.find((f) => f.id === id)
+          if (!flare) return hidePreview()
+          previewId = id
+          preview.setLngLat([flare.longitude, flare.latitude]).setDOMContent(flarePreviewContent(flare)).addTo(map)
+        })
+        map.on('mouseout', hidePreview)
+        // 눌러서 패널이 열리면 미리보기는 할 일을 다했다. 끌어서 지도를 옮기는 동안에도 따라다니지 않게 닫는다.
+        map.on('click', hidePreview)
+        map.on('dragstart', hidePreview)
+      }
 
       DRAFT_CLICK_LAYER_IDS.forEach((layerId) => {
         map.on('click', layerId, (e: MapLayerMouseEvent) => {

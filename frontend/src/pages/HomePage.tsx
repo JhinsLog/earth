@@ -16,6 +16,7 @@ import { useSettingsStore } from '../store/settingsStore'
 import { useBlockStore } from '../store/blockStore'
 import { useQuakes } from '../hooks/useQuakes'
 import SettingsMenu from '../components/settings/SettingsMenu'
+import FilterMenu from '../components/filter/FilterMenu'
 import OnceTip from '../components/tip/OnceTip'
 import { markTipSeen } from '../components/tip/tipStorage'
 import { useDraftFlares } from '../hooks/useDraftFlares'
@@ -23,7 +24,8 @@ import { useMyLocation } from '../hooks/useMyLocation'
 import { api } from '../lib/api'
 import { onReconnect } from '../lib/ws'
 import { approximateLongitudeFromTimezone, detectApproximateLocation, type GeoPoint } from '../lib/geolocate'
-import type { EarthUser, FlareOrigin } from '../types'
+import { isOpenQuestion } from '../types'
+import type { EarthUser, Flare, FlareCategory, FlareOrigin } from '../types'
 import { trackAction } from '../lib/telemetry'
 import './HomePage.css'
 
@@ -56,6 +58,24 @@ function originShown(origin: FlareOrigin, publicFlares: boolean, festivalFlares:
   return true
 }
 
+interface FlareFilter {
+  publicFlares: boolean
+  festivalFlares: boolean
+  questionFlares: boolean
+  hiddenCategories: FlareCategory[]
+}
+
+/**
+ * 필터(D-31)를 통과하는가. 답을 기다리는 질문은 '질문' 스위치, 공공 정보·축제는 각자의 스위치, 사용자 플레어는 분류로 거른다.
+ * 위치만 받는 플레어(restricted)는 분류·출처를 모르므로 '질문'만 따르고 나머지는 남긴다.
+ */
+function passesFilter(flare: Flare, f: FlareFilter): boolean {
+  if (isOpenQuestion(flare)) return f.questionFlares
+  if (flare.restricted) return true
+  if (!originShown(flare.origin, f.publicFlares, f.festivalFlares)) return false
+  return flare.origin !== 'USER' || !f.hiddenCategories.includes(flare.category)
+}
+
 export default function HomePage() {
   const {
     flares,
@@ -71,19 +91,24 @@ export default function HomePage() {
   const { accessToken, user, setUser } = useAuthStore()
   const publicFlares = useSettingsStore((s) => s.publicFlares)
   const festivalFlares = useSettingsStore((s) => s.festivalFlares)
+  const questionFlares = useSettingsStore((s) => s.questionFlares)
+  const hiddenCategories = useSettingsStore((s) => s.hiddenCategories)
   // 화면에서만 거른다(docs/decisions.md). 제한 응답은 출처를 담지 않으므로 스위치와 무관하게 남는다.
   const blockedIds = useBlockStore((s) => s.blockedIds)
   // 차단한 사람의 플레어도 여기서 거른다. 실시간으로 온 것과 REST로 받은 것이 모두 이 목록을 거친다.
   // 제한 응답(비로그인)에는 작성자가 없지만, 차단은 로그인해야 쓸 수 있어 상관없다.
-  const visibleFlares = useMemo(
-    () =>
-      flares.filter(
-        (e) =>
-          e.restricted ||
-          (originShown(e.origin, publicFlares, festivalFlares) && !blockedIds.has(e.authorId)),
-      ),
-    [flares, publicFlares, festivalFlares, blockedIds],
-  )
+  // 필터로 숨긴 수도 함께 센다. 숨긴 것이 있다고 알리지 않으면 "아무 일도 없네"로 오해한다. 차단한 사람의 것은 세지 않는다.
+  const { visibleFlares, hiddenByFilter } = useMemo(() => {
+    const filter = { publicFlares, festivalFlares, questionFlares, hiddenCategories }
+    const visible: Flare[] = []
+    let hidden = 0
+    for (const e of flares) {
+      if (!e.restricted && blockedIds.has(e.authorId)) continue
+      if (passesFilter(e, filter)) visible.push(e)
+      else hidden++
+    }
+    return { visibleFlares: visible, hiddenByFilter: hidden }
+  }, [flares, publicFlares, festivalFlares, questionFlares, hiddenCategories, blockedIds])
   // 기상청 지진 통보. 사람이 남기는 플레어가 아니라 공공 자료라 '공공 정보' 스위치를 함께 따른다.
   const quakes = useQuakes(publicFlares)
   const { drafts, addDraft, removeDraft, soonestRemainingMs } = useDraftFlares()
@@ -327,6 +352,7 @@ export default function HomePage() {
         (지도 앱의 레이어 단추 관례, 휴대폰 엄지가 닿는 자리). 라스와 지도에서 같은 자리이고, 지도에서는 '내 위치'가 그 위에 쌓인다.
       */}
       <div className="home__options">
+        <FilterMenu hiddenCount={hiddenByFilter} />
         <SettingsMenu />
       </div>
 

@@ -1,0 +1,53 @@
+/* 필터는 옵션과 같은 단추·창 모양(SettingsMenu.css)을 쓰고, 다른 점만 여기 둔다. */
+
+/* 무언가 걸러 내고 있으면 단추 테두리를 밝혀 둔다. */
+.filter__button--active {
+  border-color: rgba(159, 214, 255, 0.85);
+  color: #9fd6ff;
+}
+
+/* "필터 적용 중 · N개 숨김". 단추 왼쪽에 세로 가운데를 맞춘다(단추 위에는 지도의 '내 위치'가 쌓인다). */
+.filter__notice {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(159, 214, 255, 0.45);
+  background: rgba(12, 30, 52, 0.88);
+  color: #cfe0f5;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.filter__divider {
+  height: 1px;
+  margin: 10px 0;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.filter__reset {
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 0;
+  border: 1px solid rgba(150, 190, 240, 0.3);
+  border-radius: 10px;
+  background: transparent;
+  color: #cfe0f5;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.filter__reset:hover:not(:disabled) {
+  background: rgba(30, 60, 110, 0.4);
+}
+
+.filter__reset:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
