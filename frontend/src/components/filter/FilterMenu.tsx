@@ -18,7 +18,7 @@ interface Props {
  * 모양과 여닫는 방식은 옵션과 같게 하려고 옵션의 스타일을 함께 쓴다.
  */
 export default function FilterMenu({ hiddenCount }: Props) {
-  const { hiddenCategories, setCategoryShown, resetFilters } = useSettingsStore()
+  const { hiddenCategories, setCategoryShown, toggleAllCategories } = useSettingsStore()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const active = hiddenCategories.length > 0
@@ -84,7 +84,12 @@ export default function FilterMenu({ hiddenCount }: Props) {
               ),
             )}
           </div>
-          <button className="filter__reset" onClick={resetFilters} disabled={!active}>
+          {/* 숨긴 것이 있으면 모두 켜고, 모두 켜져 있으면 모두 끈다 — 몇 개만 남길 때 하나씩 끄지 않아도 된다. */}
+          <button
+            className={`filter__reset${active ? '' : ' filter__reset--on'}`}
+            onClick={() => toggleAllCategories(FILTER_CATEGORIES)}
+            aria-pressed={!active}
+          >
             전체
           </button>
         </div>

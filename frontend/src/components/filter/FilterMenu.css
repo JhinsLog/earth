@@ -37,11 +37,12 @@
   cursor: pointer;
 }
 
-.filter__reset:hover:not(:disabled) {
+.filter__reset:hover {
   background: rgba(30, 60, 110, 0.4);
 }
 
-.filter__reset:disabled {
-  opacity: 0.4;
-  cursor: default;
+/* 모두 켜져 있을 때. 스위치의 켜짐과 같은 색으로 '전체가 켜져 있다'를 보이고, 누르면 모두 끈다. */
+.filter__reset--on {
+  border-color: rgba(159, 214, 255, 0.75);
+  color: #9fd6ff;
 }

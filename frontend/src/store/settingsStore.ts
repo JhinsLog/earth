@@ -28,8 +28,8 @@ interface SettingsState {
    */
   hiddenCategories: FlareCategory[]
   setCategoryShown: (category: FlareCategory, shown: boolean) => void
-  /** 필터를 모두 켠 처음 상태로. */
-  resetFilters: () => void
+  /** 필터의 '전체'. 숨긴 분류가 하나라도 있으면 모두 켜고, 모두 켜져 있으면 모두 끈다. */
+  toggleAllCategories: (all: FlareCategory[]) => void
 }
 
 const CITY_LIGHTS_KEY = 'earth:cityLights'
@@ -113,9 +113,11 @@ export const useSettingsStore = create<SettingsState>((set) => ({
       saveHiddenCategories(next)
       return { hiddenCategories: next }
     }),
-  resetFilters: () => {
-    trackAction('filter.reset')
-    saveHiddenCategories([])
-    set({ hiddenCategories: [] })
-  },
+  toggleAllCategories: (all) =>
+    set((state) => {
+      const next = state.hiddenCategories.length > 0 ? [] : [...all]
+      trackAction('filter.all', { on: next.length === 0 })
+      saveHiddenCategories(next)
+      return { hiddenCategories: next }
+    }),
 }))
