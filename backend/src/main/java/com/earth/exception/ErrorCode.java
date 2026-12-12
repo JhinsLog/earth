@@ -23,7 +23,7 @@ public enum ErrorCode {
     CANNOT_REPORT_OWN_FLARE(HttpStatus.BAD_REQUEST, "자신이 등록한 플레어는 신고할 수 없습니다. 지우려면 삭제를 쓰세요."),
     ALREADY_REPORTED(HttpStatus.CONFLICT, "이미 신고한 플레어입니다."),
     CATEGORY_NOT_SELECTABLE(HttpStatus.BAD_REQUEST, "이 분류는 공식 기관 발표로만 표시됩니다."),
-    REPORT_NOT_ALLOWED(HttpStatus.FORBIDDEN, "공공 정보·축제 플레어는 신고 대상이 아닙니다. 출처의 정보가 바뀌면 함께 바뀝니다."),
+    REPORT_NOT_ALLOWED(HttpStatus.FORBIDDEN, "공공 정보·공식 안내 플레어는 신고 대상이 아닙니다. 출처의 정보가 바뀌면 함께 바뀝니다."),
     NOT_A_QUESTION(HttpStatus.BAD_REQUEST, "질문 핑에서만 할 수 있습니다."),
     NOT_AN_ANSWER(HttpStatus.BAD_REQUEST, "질문자가 남긴 말에는 누를 수 없습니다. 다른 사람의 답변에만 누를 수 있습니다."),
     CANNOT_MARK_OWN_ANSWER(HttpStatus.BAD_REQUEST, "자신이 남긴 답변에는 누를 수 없습니다."),

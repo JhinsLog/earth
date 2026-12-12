@@ -54,11 +54,25 @@ class ParisEventsTest {
         assertThat(drafts).extracting(ExternalFlareSyncService.Draft::title)
                 .containsExactly("Musée d'Orsay 오늘의 행사", "Théâtre du Châtelet 오늘의 행사");
         ExternalFlareSyncService.Draft orsay = drafts.getFirst();
-        assertThat(orsay.category()).isEqualTo(FlareCategory.LEISURE);
+        assertThat(orsay.category()).as("전시는 행사다(D-36)").isEqualTo(FlareCategory.EVENT);
         assertThat(orsay.content()).startsWith("오늘 열리는 행사 2건 · 전시, ")
                 .contains("11월 18일(수) 현지 시각 09:30 ~ 21:45")
                 .endsWith("출처: 파리시 Que faire à Paris(ODbL)");
         assertThat(orsay.expectedEnd()).as("오늘 마지막 회차가 끝나면 내린다").isEqualTo(Instant.parse("2026-11-18T20:45:00Z"));
+    }
+
+    @Test
+    @DisplayName("오늘 그 장소에서 축제가 가장 많으면 축제로 띄운다")
+    void festivalVenue() {
+        String body = """
+                [
+                  {"id":"f1","address_name":"Parc de la Villette","lat_lon":{"lat":48.89,"lon":2.39},"qfap_tags":"Festival;Concert",
+                   "occurrences":"2026-11-18T12:00:00+01:00_2026-11-18T23:00:00+01:00"},
+                  {"id":"f2","address_name":"Parc de la Villette","lat_lon":{"lat":48.89,"lon":2.39},"qfap_tags":"Festival",
+                   "occurrences":"2026-11-18T12:00:00+01:00_2026-11-18T23:00:00+01:00"}
+                ]""";
+        List<ParisEvent> events = ParisEventsClient.parse(body.getBytes(StandardCharsets.UTF_8));
+        assertThat(ParisEvents.toDrafts(events, NOW, 60).getFirst().category()).isEqualTo(FlareCategory.FESTIVAL);
     }
 
     @Test

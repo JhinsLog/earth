@@ -72,7 +72,7 @@ public class SkiSeasonScheduler {
     public void refresh() {
         try {
             List<ExternalFlareSyncService.Draft> drafts = SkiResorts.toDrafts(season, LocalDate.now(clock));
-            ExternalFlareSyncService.Result result = syncService.sync(SkiResorts.SOURCE, FlareOrigin.FESTIVAL, SkiResorts.ACCOUNT,
+            ExternalFlareSyncService.Result result = syncService.sync(SkiResorts.SOURCE, FlareOrigin.NOTICE, SkiResorts.ACCOUNT,
                     drafts, true, listedGrace, 0);
             if (result.created() + result.updated() + result.ended() > 0) {
                 log.info("스키장 개장 정보 동기화: 표시 {}곳, 생성 {} · 갱신 {} · 종료 {}",

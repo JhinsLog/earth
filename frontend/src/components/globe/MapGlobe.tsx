@@ -61,6 +61,7 @@ import {
   QUESTION_EMBER_DIM_COLOR,
   QUESTION_FLARE_COLOR,
   flareColor,
+  isNoticeOrigin,
   isOpenQuestion,
   type DraftFlare,
   type Flare,
@@ -248,7 +249,7 @@ function flarePreviewContent(flare: Flare): HTMLElement {
   }
   // 분류와 출처를 함께 보인다(예: "사고 · 공공 정보"). 사람이 본 것과 기관이 발표한 것은 믿을 근거가 달라 출처를 숨기지 않는다.
   const source =
-    flare.origin === 'FESTIVAL' ? ' · 축제·행사' : flare.origin === 'PUBLIC' || flare.origin === 'API' ? ' · 공공 정보' : ''
+    isNoticeOrigin(flare.origin) ? ' · 공식 안내' : flare.origin === 'PUBLIC' || flare.origin === 'API' ? ' · 공공 정보' : ''
   const kind = isOpenQuestion(flare) ? '질문' : FLARE_CATEGORY_LABEL[flare.category] + source
   line('flare-preview__kind', kind)
   line('flare-preview__title', flare.title)
@@ -366,7 +367,7 @@ function toFlareGeoJson(flares: Flare[]) {
       geometry: { type: 'Point' as const, coordinates: [flare.longitude, flare.latitude] },
       properties: {
         id: flare.id,
-        // 사용자 플레어는 분류 색, 공공 정보·축제·화산은 무지개 밖의 색, 위치만 아는 플레어는 회색(flareColor).
+        // 사용자 플레어는 분류 색, 공공 정보·공식 안내·화산은 무지개 밖의 색, 위치만 아는 플레어는 회색(flareColor).
         color: flareColor(flare),
         // 답을 기다리는 질문은 빛나는 플레어 레이어가 아니라 불씨 레이어가 그린다.
         question: isOpenQuestion(flare),

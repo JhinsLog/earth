@@ -25,7 +25,7 @@ import { useMyLocation } from '../hooks/useMyLocation'
 import { api } from '../lib/api'
 import { onReconnect } from '../lib/ws'
 import { approximateLongitudeFromTimezone, detectApproximateLocation, type GeoPoint } from '../lib/geolocate'
-import { isOpenQuestion } from '../types'
+import { isNoticeOrigin, isOpenQuestion } from '../types'
 import type { EarthUser, Flare, FlareCategory, FlareOrigin, PlaceResult } from '../types'
 import { trackAction } from '../lib/telemetry'
 import './HomePage.css'
@@ -53,15 +53,15 @@ const FLASHLIGHT_HINT = TOUCH_DEVICE ? (
 )
 
 /** 옵션 스위치로 주체별 플레어를 거른다. 사용자 플레어는 늘 보인다. API는 V15 전 값이라 공공 정보로 본다. */
-function originShown(origin: FlareOrigin, publicFlares: boolean, festivalFlares: boolean): boolean {
-  if (origin === 'FESTIVAL') return festivalFlares
+function originShown(origin: FlareOrigin, publicFlares: boolean, noticeFlares: boolean): boolean {
+  if (isNoticeOrigin(origin)) return noticeFlares
   if (origin === 'PUBLIC' || origin === 'API') return publicFlares
   return true
 }
 
 interface FlareFilter {
   publicFlares: boolean
-  festivalFlares: boolean
+  noticeFlares: boolean
   questionFlares: boolean
   hiddenCategories: FlareCategory[]
 }
@@ -74,7 +74,7 @@ interface FlareFilter {
 function passesFilter(flare: Flare, f: FlareFilter): boolean {
   if (isOpenQuestion(flare)) return f.questionFlares
   if (flare.restricted) return true
-  if (!originShown(flare.origin, f.publicFlares, f.festivalFlares)) return false
+  if (!originShown(flare.origin, f.publicFlares, f.noticeFlares)) return false
   return !f.hiddenCategories.includes(flare.category)
 }
 
@@ -92,7 +92,7 @@ export default function HomePage() {
   } = useFlareStore()
   const { accessToken, user, setUser } = useAuthStore()
   const publicFlares = useSettingsStore((s) => s.publicFlares)
-  const festivalFlares = useSettingsStore((s) => s.festivalFlares)
+  const noticeFlares = useSettingsStore((s) => s.noticeFlares)
   const questionFlares = useSettingsStore((s) => s.questionFlares)
   const hiddenCategories = useSettingsStore((s) => s.hiddenCategories)
   // 화면에서만 거른다(docs/decisions.md). 제한 응답은 출처를 담지 않으므로 스위치와 무관하게 남는다.
@@ -101,7 +101,7 @@ export default function HomePage() {
   // 제한 응답(비로그인)에는 작성자가 없지만, 차단은 로그인해야 쓸 수 있어 상관없다.
   // 필터로 숨긴 수도 함께 센다. 숨긴 것이 있다고 알리지 않으면 "아무 일도 없네"로 오해한다. 차단한 사람의 것은 세지 않는다.
   const { visibleFlares, hiddenByFilter } = useMemo(() => {
-    const filter = { publicFlares, festivalFlares, questionFlares, hiddenCategories }
+    const filter = { publicFlares, noticeFlares, questionFlares, hiddenCategories }
     const visible: Flare[] = []
     let hidden = 0
     for (const e of flares) {
@@ -110,7 +110,7 @@ export default function HomePage() {
       else hidden++
     }
     return { visibleFlares: visible, hiddenByFilter: hidden }
-  }, [flares, publicFlares, festivalFlares, questionFlares, hiddenCategories, blockedIds])
+  }, [flares, publicFlares, noticeFlares, questionFlares, hiddenCategories, blockedIds])
   // 기상청 지진 통보. 사람이 남기는 플레어가 아니라 공공 자료라 '공공 정보' 스위치를 함께 따른다.
   const quakes = useQuakes(publicFlares)
   const { drafts, addDraft, removeDraft, soonestRemainingMs } = useDraftFlares()

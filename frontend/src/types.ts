@@ -1,13 +1,19 @@
-export type FlareCategory = 'FIRE' | 'ACCIDENT' | 'WEATHER' | 'CROWD' | 'LEISURE' | 'VOLCANO' | 'ETC'
+export type FlareCategory = 'FIRE' | 'ACCIDENT' | 'WEATHER' | 'CROWD' | 'LEISURE' | 'EVENT' | 'FESTIVAL' | 'VOLCANO' | 'ETC'
 /** HIDDEN은 신고가 쌓여 임시 비공개, REMOVED는 운영자 삭제(D-24). ACTIVE가 아니면 화면에서 걷어낸다. */
 export type FlareStatus = 'ACTIVE' | 'CLOSED' | 'EXPIRED' | 'DELETED' | 'HIDDEN' | 'REMOVED'
 /** 사실 확인의 종류. 한 사람은 한 플레어에 하나만 남긴다. SEEN만 수명을 늘린다(백엔드 ConfirmationKind, D-20). */
 export type ConfirmationKind = 'SEEN' | 'ENDED' | 'DISPUTED'
 /**
  * 플레어를 만든 주체(백엔드 FlareOrigin, D-22). USER는 사용자가 직접, PUBLIC은 공공 정보(교통 돌발 등 지금 벌어지는 상황),
- * FESTIVAL은 축제·행사(스키장 개장 등 공식 공지를 옮긴 일정). API는 V15 전의 값이라 배포가 엇갈린 몇 분 동안만 온다 — PUBLIC으로 다룬다.
+ * NOTICE는 공식 안내(스키장 개장 등 운영 주체가 공지한 일정). 축제·행사는 출처가 아니라 분류다(D-36).
+ * FESTIVAL은 V19 전 NOTICE의 이름, API는 V15 전의 값이다. 배포가 엇갈린 몇 분 동안만 온다 — 각각 NOTICE·PUBLIC으로 다룬다.
  */
-export type FlareOrigin = 'USER' | 'PUBLIC' | 'FESTIVAL' | 'API'
+export type FlareOrigin = 'USER' | 'PUBLIC' | 'NOTICE' | 'FESTIVAL' | 'API'
+
+/** 공식 안내 플레어인가. 옛 이름(FESTIVAL)도 같이 본다. */
+export function isNoticeOrigin(origin: FlareOrigin): boolean {
+  return origin === 'NOTICE' || origin === 'FESTIVAL'
+}
 /**
  * 처음에 무엇으로 만들어졌나(백엔드 FlareKind, D-28). FLARE는 본 사람이 바로 올린 정보 플레어, QUESTION은 궁금한 사람이 먼저 연
  * 질문 핑이다. 질문은 답변이 "도움이 됐어요"를 받으면 플레어로 바뀌고(promotedAt), 그 뒤에도 QUESTION으로 남는다.
@@ -64,7 +70,7 @@ export interface DetailedFlare {
   countryCode: string | null
   restricted: false
   origin: FlareOrigin
-  /** 채팅방을 여는지. 외부 데이터의 레저/행사 플레어(스키장 개장 등)는 false — 서버도 메시지를 거절한다. */
+  /** 채팅방을 여는지. 공식 안내 플레어(스키장 개장 등)는 false — 서버도 메시지를 거절한다. */
   chatOpen: boolean
   /** 사실 확인 버튼을 보여 주는지. 공식 안내를 옮긴 플레어(스키장 개장 등)는 false — 서버도 거절한다. */
   confirmationsOpen: boolean
@@ -132,7 +138,9 @@ export const FLARE_CATEGORY_LABEL: Record<FlareCategory, string> = {
   ACCIDENT: '사고',
   WEATHER: '기상',
   CROWD: '군중/혼잡',
-  LEISURE: '레저/행사',
+  LEISURE: '레저',
+  EVENT: '행사',
+  FESTIVAL: '축제',
   VOLCANO: '화산',
   ETC: '기타',
 }
@@ -152,7 +160,8 @@ export const FLARE_ORIGIN_LABEL: Record<FlareOrigin, string> = {
   USER: '관측자',
   // 출처 이름은 작성자 자리와 본문에 있다.
   PUBLIC: '공공 정보',
-  FESTIVAL: '축제·행사',
+  NOTICE: '공식 안내',
+  FESTIVAL: '공식 안내',
   API: '공공 정보',
 }
 
@@ -160,12 +169,12 @@ export const FLARE_ORIGIN_LABEL: Record<FlareOrigin, string> = {
 export const RESTRICTED_FLARE_COLOR = '#8a94a6'
 
 /**
- * 사용자가 아닌 주체(공공 정보·축제·행사·화산)의 플레어 색. 빨강~보라(무지개, 빛의 파장 순서)는 사용자 플레어에 남겨 둔다 —
+ * 사용자가 아닌 주체(공공 정보·공식 안내·화산)의 플레어 색. 빨강~보라(무지개, 빛의 파장 순서)는 사용자 플레어에 남겨 둔다 —
  * 앞으로 사용자 플레어는 '나도 봤어요'와 대화 활성도에 따라 그 띠 위에서 색이 옮겨 간다(2026-11-20 결정).
  * 그래서 여기는 파장에 없는 색(흰색·분홍·자홍)만 쓴다. 지진(quakeShader QUAKE_WARM)도 같은 이유로 흰색 계열이다.
  */
 export const PUBLIC_FLARE_COLOR = '#f2f6ff'
-export const FESTIVAL_FLARE_COLOR = '#ffa6d9'
+export const NOTICE_FLARE_COLOR = '#ffa6d9'
 export const VOLCANO_FLARE_COLOR = '#e0007a'
 /**
  * 답을 기다리는 질문(스파크)의 불씨색(D-32). 밝기·채도를 낮춘 구리색이라 밝고 선명한 분류 색과 갈리고, 승급하면 밝은 플레어로
@@ -180,7 +189,7 @@ export function flareColor(flare: Flare): string {
   if (isOpenQuestion(flare)) return QUESTION_FLARE_COLOR
   if (flare.restricted) return RESTRICTED_FLARE_COLOR
   if (flare.category === 'VOLCANO') return VOLCANO_FLARE_COLOR
-  if (flare.origin === 'FESTIVAL') return FESTIVAL_FLARE_COLOR
+  if (isNoticeOrigin(flare.origin)) return NOTICE_FLARE_COLOR
   if (flare.origin === 'PUBLIC' || flare.origin === 'API') return PUBLIC_FLARE_COLOR
   return FLARE_CATEGORY_COLOR[flare.category]
 }
@@ -191,7 +200,7 @@ export const ALL_FLARE_COLORS = (): string[] => [
     ...Object.values(FLARE_CATEGORY_COLOR),
     RESTRICTED_FLARE_COLOR,
     PUBLIC_FLARE_COLOR,
-    FESTIVAL_FLARE_COLOR,
+    NOTICE_FLARE_COLOR,
     VOLCANO_FLARE_COLOR,
     QUESTION_FLARE_COLOR,
   ]),
@@ -204,6 +213,9 @@ export const FLARE_CATEGORY_COLOR: Record<FlareCategory, string> = {
   CROWD: '#c98bff',
   // 눈·잔디 같은 바깥 놀이를 떠올리는 민트. 기상(하늘색)·기타(노랑)와 겹치지 않게 골랐다.
   LEISURE: '#5ef2b8',
+  // 행사·축제(D-36). 다른 분류가 쓰지 않은 색상 자리(파랑 230°, 연두 85°)에 둬 서로·기상(하늘)·레저(민트)와 갈린다.
+  EVENT: '#6f8dff',
+  FESTIVAL: '#b4f05a',
   // 화산은 사용자가 고를 수 없는 공식 출처 전용 분류라 표시 색은 flareColor의 VOLCANO_FLARE_COLOR가 정한다.
   VOLCANO: '#e0007a',
   ETC: '#ffe14d',

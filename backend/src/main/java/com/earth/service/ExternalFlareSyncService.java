@@ -77,7 +77,7 @@ public class ExternalFlareSyncService {
     }
 
     /**
-     * @param origin      출처의 성격. 공공 정보(PUBLIC)인지 축제·행사(FESTIVAL)인지에 따라 채팅·사실 확인·라스 스위치가 갈린다
+     * @param origin      출처의 성격. 공공 정보(PUBLIC)인지 공식 안내(NOTICE)인지에 따라 채팅·사실 확인·라스 스위치가 갈린다
      * @param complete    목록 전체를 받았는지. false면 빠진 플레어를 끝내지 않는다
      * @param listedGrace 목록에 있는 플레어의 최소 남은 수명. 수집 주기의 두 배 정도
      * @param skipped     넣지 않기로 한 건수(결과 보고용)

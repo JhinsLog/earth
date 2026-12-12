@@ -9,9 +9,9 @@ interface SettingsState {
   /** 공공 정보(교통 돌발 등 지금 벌어지는 상황)와 지진을 보일지. 기본은 켠다. 사람이 남긴 플레어만 보고 싶을 때 끈다. */
   publicFlares: boolean
   setPublicFlares: (on: boolean) => void
-  /** 축제·행사(스키장 개장·파리 행사 등 공식 일정) 플레어를 보일지. 기본은 켠다. 며칠씩 떠 있어 지금의 상황만 보고 싶을 때 끈다. */
-  festivalFlares: boolean
-  setFestivalFlares: (on: boolean) => void
+  /** 공식 안내(스키장 개장·파리 행사 등 운영 주체가 알린 일정) 플레어를 보일지. 기본은 켠다. 며칠씩 떠 있어 지금의 상황만 보고 싶을 때 끈다. */
+  noticeFlares: boolean
+  setNoticeFlares: (on: boolean) => void
   /** 지도를 도시 단위로 확대했을 때 지하철·전철 노선을 보일지. 기본은 켠다. 플레어보다 아래에 그려져 가리지 않는다. */
   subwayLines: boolean
   setSubwayLines: (on: boolean) => void
@@ -42,7 +42,8 @@ interface SettingsState {
 
 const CITY_LIGHTS_KEY = 'earth:cityLights'
 const PUBLIC_FLARES_KEY = 'earth:publicFlares'
-const FESTIVAL_FLARES_KEY = 'earth:festivalFlares'
+// 이름이 '축제·행사'였을 때의 키를 그대로 쓴다(D-36). 바꾸면 이미 꺼 둔 사람의 설정이 풀린다.
+const NOTICE_FLARES_KEY = 'earth:festivalFlares'
 const SUBWAY_LINES_KEY = 'earth:subwayLines'
 const AUTO_ROTATE_KEY = 'earth:autoRotate'
 const HIDDEN_CATEGORIES_KEY = 'earth:hiddenCategories'
@@ -104,11 +105,11 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     save(PUBLIC_FLARES_KEY, on)
     set({ publicFlares: on })
   },
-  festivalFlares: readOnByDefault(FESTIVAL_FLARES_KEY),
-  setFestivalFlares: (on) => {
-    trackAction('settings.change', { key: 'festivalFlares', on })
-    save(FESTIVAL_FLARES_KEY, on)
-    set({ festivalFlares: on })
+  noticeFlares: readOnByDefault(NOTICE_FLARES_KEY),
+  setNoticeFlares: (on) => {
+    trackAction('settings.change', { key: 'noticeFlares', on })
+    save(NOTICE_FLARES_KEY, on)
+    set({ noticeFlares: on })
   },
   subwayLines: readOnByDefault(SUBWAY_LINES_KEY),
   setSubwayLines: (on) => {
@@ -145,7 +146,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     saveHiddenCategories([])
     save(QUESTION_FLARES_KEY, true)
     save(PUBLIC_FLARES_KEY, true)
-    save(FESTIVAL_FLARES_KEY, true)
-    set({ hiddenCategories: [], questionFlares: true, publicFlares: true, festivalFlares: true })
+    save(NOTICE_FLARES_KEY, true)
+    set({ hiddenCategories: [], questionFlares: true, publicFlares: true, noticeFlares: true })
   },
 }))

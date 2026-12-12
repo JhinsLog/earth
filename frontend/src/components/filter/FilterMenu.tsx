@@ -12,7 +12,7 @@ interface Props {
 
 /**
  * 무엇을 볼지 고르는 필터(D-31). 지도에는 플레어에 글자·그림을 붙이지 않고 빛만 두므로, 원하는 플레어만 남기는 일은 여기서 한다.
- * 옵션(SettingsMenu)은 지구를 어떻게 볼지(자전·달빛 등)라 따로 둔다. 공공 정보·축제 스위치도 "무엇을 볼지"라 옵션에서 옮겨 왔다.
+ * 옵션(SettingsMenu)은 지구를 어떻게 볼지(자전·달빛 등)라 따로 둔다. 공공 정보·공식 안내 스위치도 "무엇을 볼지"라 옵션에서 옮겨 왔다.
  * 모양과 여닫는 방식은 옵션과 같게 하려고 옵션의 스타일을 함께 쓴다.
  */
 export default function FilterMenu({ hiddenCount }: Props) {
@@ -23,13 +23,13 @@ export default function FilterMenu({ hiddenCount }: Props) {
     setQuestionFlares,
     publicFlares,
     setPublicFlares,
-    festivalFlares,
-    setFestivalFlares,
+    noticeFlares,
+    setNoticeFlares,
     resetFilters,
   } = useSettingsStore()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
-  const active = hiddenCategories.length > 0 || !questionFlares || !publicFlares || !festivalFlares
+  const active = hiddenCategories.length > 0 || !questionFlares || !publicFlares || !noticeFlares
 
   useEffect(() => {
     if (!open) return
@@ -99,7 +99,7 @@ export default function FilterMenu({ hiddenCount }: Props) {
           <div className="settings__rows">
             {row('question', '질문', questionFlares, setQuestionFlares)}
             {row('public', '공공 정보', publicFlares, setPublicFlares)}
-            {row('festival', '축제·행사', festivalFlares, setFestivalFlares)}
+            {row('notice', '공식 안내', noticeFlares, setNoticeFlares)}
           </div>
           <button className="filter__reset" onClick={resetFilters} disabled={!active}>
             전체

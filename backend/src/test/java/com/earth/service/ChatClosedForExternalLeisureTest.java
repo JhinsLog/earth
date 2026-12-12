@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * 축제·행사 플레어(스키장 개장 등)는 채팅을 닫는다. 화면이 채팅을 그리지 않는 것과 별개로 서버가 메시지를
+ * 공식 안내 플레어(스키장 개장 등)는 채팅을 닫는다. 화면이 채팅을 그리지 않는 것과 별개로 서버가 메시지를
  * 거절하는지 본다 — API로 직접 보내면 화면 숨김은 소용없다.
  */
 class ChatClosedForExternalLeisureTest extends IntegrationTest {
@@ -66,10 +66,10 @@ class ChatClosedForExternalLeisureTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("외부 레저/행사 플레어에는 채팅을 보낼 수 없고, 플레어도 닫힌 것으로 알린다")
+    @DisplayName("공식 안내 플레어에는 채팅을 보낼 수 없고, 플레어도 닫힌 것으로 알린다")
     void externalLeisureIsClosed() {
         User sender = userRepository.save(new User(AuthProvider.GOOGLE, "sender", "보내는이"));
-        Flare ski = external("ski", FlareOrigin.FESTIVAL, FlareCategory.LEISURE);
+        Flare ski = external("ski", FlareOrigin.NOTICE, FlareCategory.LEISURE);
 
         assertThat(ski.isChatOpen()).isFalse();
         assertThatThrownBy(() -> chatService.postMessage(ski.getId(), sender, "안녕하세요"))
@@ -80,14 +80,14 @@ class ChatClosedForExternalLeisureTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("외부 교통 돌발과 사용자가 남긴 레저/행사 플레어는 채팅이 열려 있다")
+    @DisplayName("외부 교통 돌발과 사용자가 남긴 축제 플레어는 채팅이 열려 있다")
     void othersStayOpen() {
         User sender = userRepository.save(new User(AuthProvider.GOOGLE, "sender", "보내는이"));
         Flare accident = external("crash", FlareOrigin.PUBLIC, FlareCategory.ACCIDENT);
         // 채팅을 닫는 기준은 분류가 아니라 주체다(D-22). 공공 정보가 레저 분류로 와도 열려 있다.
         Flare publicLeisure = external("park", FlareOrigin.PUBLIC, FlareCategory.LEISURE);
         long userLeisure = flareService.create(sender,
-                new FlareCreateRequest("동네 축제", "내용", FlareCategory.LEISURE, 37.5665, 126.9780)).id();
+                new FlareCreateRequest("동네 축제", "내용", FlareCategory.FESTIVAL, 37.5665, 126.9780)).id();
 
         assertThat(accident.isChatOpen()).isTrue();
         assertThat(publicLeisure.isChatOpen()).isTrue();

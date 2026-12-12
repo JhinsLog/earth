@@ -95,7 +95,7 @@ public class ChatService {
         if (!sender.hasAtLeastLevel(chatProperties.minLevelToJoin())) {
             throw new EarthApiException(ErrorCode.LEVEL_NOT_ENOUGH);
         }
-        // 닫힌 채팅방(외부 레저/행사 플레어)인지 먼저 본다. 화면은 채팅을 그리지 않지만 API로 직접 보낼 수 있다.
+        // 닫힌 채팅방(공식 안내 플레어)인지 먼저 본다. 화면은 채팅을 그리지 않지만 API로 직접 보낼 수 있다.
         // 도배 횟수 검사보다 앞에 둬, 거절된 요청이 횟수를 쓰지 않게 한다.
         Flare flare = flareService.getVisibleOrThrow(flareId);
         if (!flare.isChatOpen()) {

@@ -133,7 +133,16 @@ public final class ParisEvents {
                     .append(lastEnd.toLocalDate().equals(today) ? lastEnd.format(TIME) : lastEnd.format(DAY) + " " + lastEnd.format(TIME))
                     .append("\n\n출처: 파리시 Que faire à Paris(ODbL)");
             return new ExternalFlareSyncService.Draft(externalId(key), venue + " 오늘의 행사", content.toString(),
-                    FlareCategory.LEISURE, latitude, longitude, lastEnd.toInstant());
+                    category(), latitude, longitude, lastEnd.toInstant());
+        }
+
+        /** 오늘 그 장소에서 가장 많은 것이 축제면 축제, 아니면 행사(공연·전시·강연 등)다(D-36). */
+        FlareCategory category() {
+            return tagCounts.entrySet().stream()
+                    .max(Map.Entry.comparingByValue())
+                    .filter(top -> top.getKey().equals("축제"))
+                    .map(top -> FlareCategory.FESTIVAL)
+                    .orElse(FlareCategory.EVENT);
         }
     }
 
