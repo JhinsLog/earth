@@ -89,7 +89,7 @@ class PlaceSearchServiceTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("'~역'은 역으로 먼저 찾고, 같은 역의 여러 지점은 하나로 묶어 장소(PLACE, 반지름 50m 원)로 돌려준다")
+    @DisplayName("'~역'은 역으로 먼저 찾고, 노선별 지점은 가운데를 중심으로 모두 덮는 원 하나로 묶는다")
     void stationFirst() {
         FakeNominatim nominatim = new FakeNominatim(q -> q.endsWith(" station") ? GANGNAM_STATION : "[]");
         String stem = "강남" + UUID.randomUUID().toString().substring(0, 4);
@@ -99,8 +99,22 @@ class PlaceSearchServiceTest extends IntegrationTest {
         assertThat(results).hasSize(1);
         assertThat(results.getFirst().kind()).isEqualTo("PLACE");
         assertThat(results.getFirst().name()).isEqualTo("강남역");
-        assertThat(results.getFirst().geometry()).isNull();
+        PlaceResponse gangnam = results.getFirst();
+        assertThat(gangnam.geometry()).isNull();
+        // 두 지점(2호선·신분당선, 약 177m) 가운데. 반지름은 가운데에서 각 지점까지(약 89m) + 여유 20m.
+        assertThat(gangnam.latitude()).isCloseTo(37.4972521, org.assertj.core.data.Offset.offset(1e-6));
+        assertThat(gangnam.longitude()).isCloseTo(127.0281256, org.assertj.core.data.Offset.offset(1e-6));
+        assertThat(gangnam.circleRadiusM()).isBetween(105, 112);
+    }
+
+    @Test
+    @DisplayName("지점이 하나뿐인 장소는 기본 반지름(50m) 그대로다")
+    void singlePlaceKeepsDefaultRadius() {
+        String one = "[" + objectMapper.readTree(GANGNAM_STATION).get(0) + "]";
+        List<PlaceResponse> results = service(new FakeNominatim(q -> q.endsWith(" station") ? one : "[]"), 10)
+                .search("단일" + UUID.randomUUID().toString().substring(0, 4) + "역", ip());
         assertThat(results.getFirst().circleRadiusM()).isEqualTo(50);
+        assertThat(results.getFirst().latitude()).isEqualTo(37.4964624);
     }
 
     @Test

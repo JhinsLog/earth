@@ -47,12 +47,18 @@ public class PlaceSearchService {
     private static final Set<String> AREA_CATEGORIES = Set.of("boundary", "place");
     /** "강남역"은 OSM에서 역 이름이 "강남"이라 그대로 찾으면 버스 정류장만 나온다. "강남 station"으로 찾으면 역이 나온다. */
     private static final Set<String> STATION_CATEGORIES = Set.of("railway", "public_transport");
-    /** 같은 이름의 장소가 이 거리 안에 여러 개면(역 출입구·승강장) 하나만 남긴다. */
+    /**
+     * 같은 이름의 장소가 이 거리 안에 여러 개면(노선별 역, 출입구) 한 곳으로 묶는다. 강남역은 OSM에 2호선(사거리)과
+     * 신분당선(남쪽 약 180m)이 따로 있어, 먼저 온 하나만 남겼더니 사거리가 아닌 신분당선에 원이 그려졌다(2026-12-13).
+     * 그래서 지점들의 가운데를 중심으로, 모든 지점이 들어가도록 원을 키운다(D-34).
+     */
     private static final double SAME_PLACE_KM = 0.5;
+    /** 묶은 지점이 원 테두리에 걸치지 않고 안쪽에 들도록 더하는 여유(m). */
+    private static final int MERGED_MARGIN_M = 20;
     private static final Pattern CONTROL = Pattern.compile("\\p{Cntrl}");
     private static final Pattern SPACES = Pattern.compile("\\s+");
     /** 응답 모양이 바뀌면 판을 올린다. 옛 캐시(v1, 지름)를 새 모양으로 읽지 않게. */
-    private static final String CACHE_PREFIX = "earth:place-search:v2:";
+    private static final String CACHE_PREFIX = "earth:place-search:v3:";
     private static final String RATE_PREFIX = "earth:place-search:rate:";
     private static final String GATE_KEY = "earth:place-search:gate";
     private static final RedisScript<Long> INCREMENT_WITH_TTL = RedisScript.of("""
@@ -113,6 +119,8 @@ public class PlaceSearchService {
 
     private List<PlaceResponse> toResults(JsonNode items, boolean stationsOnly) {
         List<PlaceResponse> results = new ArrayList<>();
+        // results[i]에 묶인 지점들(위도, 경도). 장소만 묶는다.
+        List<List<double[]>> points = new ArrayList<>();
         if (items == null || !items.isArray()) return results;
         for (JsonNode item : items) {
             String category = item.path("category").asString("");
@@ -121,10 +129,30 @@ public class PlaceSearchService {
             if (place == null) continue;
             // OSM의 역 이름은 "강남"이다. 사용자는 "강남역"으로 찾았으니 그렇게 보여 준다.
             if (stationsOnly && !place.name().endsWith("역")) place = place.withName(place.name() + "역");
-            if (duplicates(results, place)) continue;
+            int same = sameAs(results, place);
+            if (same >= 0) {
+                if (place.kind().equals("PLACE")) points.get(same).add(new double[]{place.latitude(), place.longitude()});
+                continue;
+            }
             results.add(place);
+            points.add(new ArrayList<>(List.of(new double[]{place.latitude(), place.longitude()})));
+        }
+        for (int i = 0; i < results.size(); i++) {
+            if (points.get(i).size() > 1) results.set(i, merged(results.get(i), points.get(i)));
         }
         return results;
+    }
+
+    /** 묶인 지점들의 가운데를 중심으로, 모든 지점이 들어가는 원. 기본 반지름보다 작아지지는 않는다. */
+    static PlaceResponse merged(PlaceResponse first, List<double[]> points) {
+        double lat = points.stream().mapToDouble(p -> p[0]).average().orElseThrow();
+        double lon = points.stream().mapToDouble(p -> p[1]).average().orElseThrow();
+        double farthestM = points.stream().mapToDouble(p -> distanceKm(lat, lon, p[0], p[1]) * 1000).max().orElse(0);
+        int radius = Math.max(first.circleRadiusM(), (int) Math.ceil(farthestM) + MERGED_MARGIN_M);
+        double dLat = Math.toDegrees(radius / 6_371_000.0);
+        double dLon = dLat / Math.cos(Math.toRadians(lat));
+        return new PlaceResponse(first.kind(), first.name(), first.address(), lat, lon,
+                new double[]{lon - dLon, lat - dLat, lon + dLon, lat + dLat}, first.geometry(), radius);
     }
 
     private PlaceResponse toPlace(JsonNode item, String category) {
@@ -174,9 +202,16 @@ public class PlaceSearchService {
                 ? geometry : null;
     }
 
-    private static boolean duplicates(List<PlaceResponse> results, PlaceResponse place) {
-        return results.stream().anyMatch(r -> r.name().equals(place.name()) && r.kind().equals(place.kind())
-                && distanceKm(r.latitude(), r.longitude(), place.latitude(), place.longitude()) <= SAME_PLACE_KM);
+    /** 이미 담은 결과 중 같은 이름·종류로 가까이 있는 것의 위치. 없으면 -1. */
+    private static int sameAs(List<PlaceResponse> results, PlaceResponse place) {
+        for (int i = 0; i < results.size(); i++) {
+            PlaceResponse r = results.get(i);
+            if (r.name().equals(place.name()) && r.kind().equals(place.kind())
+                    && distanceKm(r.latitude(), r.longitude(), place.latitude(), place.longitude()) <= SAME_PLACE_KM) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /** Nominatim 차례를 잡는다. 서버 전체에서 minIntervalMs에 한 번. */
