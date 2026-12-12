@@ -35,7 +35,11 @@ public enum ErrorCode {
     CLIENT_EVENT_RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "로그를 너무 자주 보내고 있습니다."),
     INVALID_NICKNAME(HttpStatus.BAD_REQUEST, "닉네임은 2~16자의 한글·영문·숫자로 정해 주세요."),
     NICKNAME_TAKEN(HttpStatus.CONFLICT, "이미 쓰이고 있거나 너무 비슷한 닉네임입니다."),
-    NICKNAME_CHANGE_TOO_SOON(HttpStatus.TOO_MANY_REQUESTS, "닉네임은 30일에 한 번 바꿀 수 있습니다.");
+    NICKNAME_CHANGE_TOO_SOON(HttpStatus.TOO_MANY_REQUESTS, "닉네임은 30일에 한 번 바꿀 수 있습니다."),
+    INVALID_PLACE_QUERY(HttpStatus.BAD_REQUEST, "검색어는 1~80자로 입력해 주세요."),
+    PLACE_SEARCH_RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "검색을 너무 자주 하고 있습니다. 잠시 후 다시 시도해 주세요."),
+    PLACE_SEARCH_BUSY(HttpStatus.SERVICE_UNAVAILABLE, "검색이 몰리고 있습니다. 잠시 후 다시 시도해 주세요."),
+    PLACE_SEARCH_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "지금은 검색할 수 없습니다. 잠시 후 다시 시도해 주세요.");
 
     private final HttpStatus status;
     private final String defaultMessage;

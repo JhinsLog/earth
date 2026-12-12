@@ -18,6 +18,7 @@ import { useQuakes } from '../hooks/useQuakes'
 import SettingsMenu from '../components/settings/SettingsMenu'
 import FilterMenu from '../components/filter/FilterMenu'
 import OnceTip from '../components/tip/OnceTip'
+import PlaceSearch from '../components/search/PlaceSearch'
 import { markTipSeen } from '../components/tip/tipStorage'
 import { useDraftFlares } from '../hooks/useDraftFlares'
 import { useMyLocation } from '../hooks/useMyLocation'
@@ -25,7 +26,7 @@ import { api } from '../lib/api'
 import { onReconnect } from '../lib/ws'
 import { approximateLongitudeFromTimezone, detectApproximateLocation, type GeoPoint } from '../lib/geolocate'
 import { isOpenQuestion } from '../types'
-import type { EarthUser, Flare, FlareCategory, FlareOrigin } from '../types'
+import type { EarthUser, Flare, FlareCategory, FlareOrigin, PlaceResult } from '../types'
 import { trackAction } from '../lib/telemetry'
 import './HomePage.css'
 
@@ -117,6 +118,8 @@ export default function HomePage() {
   const { myLocation, locating, locateError, locate } = useMyLocation()
 
   const [selectedDraftId, setSelectedDraftId] = useState<string | null>(null)
+  /** 검색한 곳(D-34). 지도가 그리고 그리로 이동한다. 라스 홈에서 검색하면 지도로 들어가 그린다. */
+  const [place, setPlace] = useState<PlaceResult | null>(null)
   const [initialFocusLatLng, setInitialFocusLatLng] = useState<GeoPoint | null>(null)
   const [loginHint, setLoginHint] = useState<string | null>(null)
   /** 지도가 손전등을 쓸 수 있는 배율인지. 안내 문구를 플레어 남기기와 비춰 보기 중에서 고른다. */
@@ -223,9 +226,19 @@ export default function HomePage() {
     switchView('map')
   }
 
+  // 검색은 지도에서 그린다. 라스 홈이면 그 자리(접속 위치)로 날아가지 않고 바로 검색한 곳으로 들어간다(initialFocusLatLng를 막는다).
+  const handlePlaceSelect = (next: PlaceResult) => {
+    setPlace(next)
+    if (view === 'globe') {
+      setEnterView(null)
+      switchView('map')
+    }
+  }
+
   // 로고로 돌아갈 때는 view 없이 처음 화면으로 돌아간다.
   const exitToGlobe = (view: HandoffView | null) => {
     setReturnView(view)
+    setPlace(null)
     selectFlare(null)
     setSelectedDraftId(null)
     switchView('globe')
@@ -348,6 +361,8 @@ export default function HomePage() {
         </div>
       )}
 
+      <PlaceSearch active={place} onSelect={handlePlaceSelect} onClear={() => setPlace(null)} />
+
       {/*
         옵션은 지구본을 어떻게 볼지 정하는 조작이라 상단바(계정 자리)가 아니라 오른쪽 아래 지구본 조작 자리에 둔다
         (지도 앱의 레이어 단추 관례, 휴대폰 엄지가 닿는 자리). 라스와 지도에서 같은 자리이고, 지도에서는 '내 위치'가 그 위에 쌓인다.
@@ -388,12 +403,13 @@ export default function HomePage() {
                 removeDraft(id)
                 setSelectedDraftId((current) => (current === id ? null : current))
               }}
-              initialFocusLatLng={enterView ? null : initialFocusLatLng}
+              initialFocusLatLng={enterView || place ? null : initialFocusLatLng}
               initialView={enterView}
               onZoomOutToHome={exitToGlobe}
               onReady={handleMapReady}
               onContextLost={exitToGlobe}
               onFlashlightZoomChange={setFlashlightZoom}
+              place={place}
               myLocation={myLocation}
               locating={locating}
               locateError={locateError}

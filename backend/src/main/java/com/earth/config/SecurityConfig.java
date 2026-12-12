@@ -59,6 +59,8 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/flares", "/api/flares/*").permitAll()
                         // 비로그인 화면이 자기 접속 국가를 알아야 어느 플레어까지 자세히 볼 수 있는지 안다
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/geo/me").permitAll()
+                        // 지명·장소 검색(D-34). 지도를 로그인 없이 보므로 검색도 연다. 접속지별 한도와 서버 전체 호출 간격이 걸려 있다
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/geo/search").permitAll()
                         // 홈 라스의 구름 이미지. 누구에게나 같은 위성 영상이다
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/globe/clouds").permitAll()
                         // 지구본의 지진 표시(기상청 통보). 누구에게나 같은 공개 자료다

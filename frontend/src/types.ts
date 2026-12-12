@@ -227,3 +227,25 @@ export interface Quake {
   /** 발표 기관(출처). "기상청" 또는 해외 공식 기관(예: "USGS"). 한반도 인근은 늘 기상청이다(서버 QuakeSources). */
   source?: string
 }
+
+/**
+ * 지명·장소 검색 결과(GET /api/geo/search, D-34). 백엔드 PlaceResponse와 1:1.
+ * AREA는 행정구역·섬처럼 경계를 띠로 그리는 지역, PLACE는 역·건물처럼 중심에 원을 그리는 장소다.
+ */
+export interface PlaceResult {
+  kind: 'AREA' | 'PLACE'
+  name: string
+  address: string
+  latitude: number
+  longitude: number
+  /** [서, 남, 동, 북] */
+  bbox: [number, number, number, number]
+  /** AREA일 때만. 너무 큰 경계(나라 등)는 null일 수 있고 그때는 bbox로만 화면을 맞춘다. */
+  geometry: PlaceGeometry | null
+  circleDiameterM: number
+}
+
+/** 검색 결과의 경계. GeoJSON 타입 패키지를 직접 의존하지 않으려고 필요한 두 모양만 적는다. */
+export type PlaceGeometry =
+  | { type: 'Polygon'; coordinates: number[][][] }
+  | { type: 'MultiPolygon'; coordinates: number[][][][] }

@@ -64,6 +64,8 @@ import {
   isOpenQuestion,
   type DraftFlare,
   type Flare,
+  type PlaceGeometry,
+  type PlaceResult,
   type Quake,
 } from '../../types'
 import type { ViewportBounds } from '../../store/flareStore'
@@ -98,6 +100,21 @@ const QUESTION_LAYER_ID = 'flares-question'
 const QUESTION_HOT_LAYER_ID = 'flares-question-hot'
 const FLARE_CLICK_LAYER_IDS = ['flares-aura-layer', 'flares-body', QUESTION_LAYER_ID] as const
 const DRAFT_CLICK_LAYER_IDS = ['drafts-aura-layer', 'drafts-body'] as const
+/** 검색한 곳의 표시(D-34). 지역은 경계를 띠로, 장소는 지름 circleDiameterM의 원으로. 플레어 아래에 깔아 플레어를 가리지 않는다. */
+const PLACE_SOURCE_ID = 'earth-place-source'
+const PLACE_FILL_LAYER_ID = 'place-fill'
+const PLACE_GLOW_LAYER_ID = 'place-glow'
+const PLACE_LINE_LAYER_ID = 'place-line'
+/**
+ * 띠 색. 플레어는 색으로 분류·활성도를 나타내므로 그 무지개에 없는 색을 쓴다 — 흰 선 + 화면 단추와 같은 하늘색 번짐.
+ * 지도 앱의 분홍 띠는 화산(#e0007a)·군중(#c98bff) 플레어와 헷갈린다.
+ */
+const PLACE_LINE_COLOR = '#f4f8ff'
+const PLACE_GLOW_COLOR = '#9fd6ff'
+/** 지역으로 이동할 때의 최대 배율. 동 하나도 골목이 보일 만큼이면 충분하다. */
+const PLACE_AREA_MAX_ZOOM = 15
+/** 장소(원)로 이동할 때의 배율. 지름 50m 원이 화면에서 손가락 하나 크기쯤 된다. */
+const PLACE_POINT_ZOOM = 17.5
 
 /**
  * 화면에 보이는 지구 원판의 반지름(px). 중심에서 동쪽 대원을 따라 60~90° 떨어진 점들을 투영해 가장 먼 거리를
@@ -172,6 +189,8 @@ interface Props {
   onContextLost?: (view: HandoffView) => void
   /** 손전등을 쓸 수 있는 배율(MAP_DAYLIGHT_NONE_ZOOM 미만)에 들어오거나 나갈 때. 안내 문구를 바꾸는 데 쓴다. */
   onFlashlightZoomChange?: (available: boolean) => void
+  /** 검색한 곳(D-34). 바뀔 때마다 그곳을 그리고 화면을 맞춘다. null이면 지운다. */
+  place?: PlaceResult | null
 }
 
 /** "2026. 11. 16. 10:15:03" — 보는 사람의 현지 시각. */
@@ -264,6 +283,32 @@ function whenSourceReady(map: MapLibreMap, sourceId: string, run: () => void): (
   }
   map.on('load', handler)
   return () => map.off('load', handler)
+}
+
+/** 중심에서 반지름 radiusKm인 원을 다각형으로. 내 위치 오차 원과 같은 이유(픽셀이 아니라 실제 거리)로 다각형을 쓴다. */
+function circlePolygon(lat: number, lng: number, radiusKm: number, steps = 64): PlaceGeometry {
+  const angularDeg = (radiusKm / 6371) * (180 / Math.PI)
+  const ring: [number, number][] = []
+  for (let i = 0; i <= steps; i++) {
+    const p = destinationPoint(lat, lng, (i * 360) / steps, angularDeg)
+    ring.push([p.lng, p.lat])
+  }
+  return { type: 'Polygon', coordinates: [ring] }
+}
+
+/** 검색한 곳을 그릴 도형. 지역인데 경계가 없으면(너무 커서 서버가 뺐다) 아무것도 그리지 않고 화면만 맞춘다. */
+function toPlaceGeoJson(place: PlaceResult | null) {
+  const features: { type: 'Feature'; properties: Record<string, never>; geometry: PlaceGeometry }[] = []
+  if (place?.kind === 'AREA' && place.geometry) {
+    features.push({ type: 'Feature', properties: {}, geometry: place.geometry })
+  } else if (place?.kind === 'PLACE') {
+    features.push({
+      type: 'Feature',
+      properties: {},
+      geometry: circlePolygon(place.latitude, place.longitude, place.circleDiameterM / 2000),
+    })
+  }
+  return { type: 'FeatureCollection' as const, features }
 }
 
 /**
@@ -451,6 +496,7 @@ export default function MapGlobe({
   onReady,
   onContextLost,
   onFlashlightZoomChange,
+  place = null,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const haloRef = useRef<HTMLDivElement>(null)
@@ -464,6 +510,9 @@ export default function MapGlobe({
   const suppressNextMapClickRef = useRef(false)
   /** 열려 있는 지진 정보 창. 열려 있는 동안은 자전을 멈춘다(rotate 참고). */
   const quakePopupRef = useRef<maplibregl.Popup | null>(null)
+  /** 검색한 곳. 표시 중에는 자전을 멈춘다 — 나라를 찾았는데 돌아가 버리면 띠가 화면 밖으로 밀린다. */
+  const placeRef = useRef<PlaceResult | null>(place)
+  placeRef.current = place
   /** 임시 플레어 위에서 우클릭한 경우, 전역 우클릭(=새 플레어 생성)까지 실행되지 않게 막는다. */
   const suppressNextContextMenuRef = useRef(false)
   const appliedInitialFocusRef = useRef(false)
@@ -840,6 +889,33 @@ export default function MapGlobe({
         map.getCanvas().style.cursor = ''
       })
 
+      // 검색한 곳(D-34). 플레어보다 먼저 얹어 그 아래에 깐다. 띠가 플레어를 가리면 정작 볼 것이 안 보인다.
+      map.addSource(PLACE_SOURCE_ID, {
+        type: 'geojson',
+        data: toPlaceGeoJson(placeRef.current),
+        attribution: '검색: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>',
+      })
+      map.addLayer({
+        id: PLACE_FILL_LAYER_ID,
+        type: 'fill',
+        source: PLACE_SOURCE_ID,
+        paint: { 'fill-color': PLACE_GLOW_COLOR, 'fill-opacity': 0.07 },
+      })
+      map.addLayer({
+        id: PLACE_GLOW_LAYER_ID,
+        type: 'line',
+        source: PLACE_SOURCE_ID,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': PLACE_GLOW_COLOR, 'line-width': 7, 'line-blur': 4, 'line-opacity': 0.55 },
+      })
+      map.addLayer({
+        id: PLACE_LINE_LAYER_ID,
+        type: 'line',
+        source: PLACE_SOURCE_ID,
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': PLACE_LINE_COLOR, 'line-width': 1.8, 'line-opacity': 0.95 },
+      })
+
       map.addSource(FLARES_SOURCE_ID, {
         type: 'geojson',
         data: toFlareGeoJson(flaresRef.current),
@@ -1164,6 +1240,7 @@ export default function MapGlobe({
         !isInteractingRef.current &&
         // 지진 정보 창이 열려 있으면 멈춘다. 돌면 진앙과 창이 화면 밖으로 밀려 잘린다.
         !quakePopupRef.current &&
+        !placeRef.current &&
         !map.isEasing() &&
         !map.isZooming() &&
         !zoomedRecently &&
@@ -1270,6 +1347,36 @@ export default function MapGlobe({
       source?.setData(toDraftGeoJson(draftFlares))
     })
   }, [draftFlares])
+
+  // 검색한 곳을 그리고 화면을 맞춘다(D-34). 지도가 막 뜬 경우(라스 홈에서 검색)에는 소스가 생길 때까지 기다린다.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    return whenSourceReady(map, PLACE_SOURCE_ID, () => {
+      ;(map.getSource(PLACE_SOURCE_ID) as GeoJSONSource | undefined)?.setData(toPlaceGeoJson(place))
+      if (!place) return
+      const [west, south, east, north] = place.bbox
+      isInteractingRef.current = true
+      if (place.kind === 'PLACE') {
+        map.flyTo({ center: [place.longitude, place.latitude], zoom: PLACE_POINT_ZOOM, speed: 1.2, curve: 1.4, essential: true })
+      } else if (east - west > 180) {
+        // 날짜 변경선을 걸친 나라(러시아·피지)는 bbox가 지구를 거의 한 바퀴 돈다. 맞추지 말고 중심에서 라스 배율로 본다.
+        map.flyTo({ center: [place.longitude, place.latitude], zoom: COUNTRY_FOCUS_ZOOM, speed: 1.2, curve: 1.4, essential: true })
+      } else {
+        map.fitBounds(
+          [
+            [west, south],
+            [east, north],
+          ],
+          // 위쪽은 검색 상자가 덮으므로 더 띄운다.
+          { padding: { top: 120, bottom: 60, left: 40, right: 40 }, maxZoom: PLACE_AREA_MAX_ZOOM, speed: 1.2, curve: 1.4, essential: true },
+        )
+      }
+      map.once('moveend', () => {
+        isInteractingRef.current = false
+      })
+    })
+  }, [place])
 
   // 플레어를 선택하면 해당 좌표로 확대 이동
   useEffect(() => {

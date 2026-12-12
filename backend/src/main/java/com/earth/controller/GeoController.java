@@ -1,10 +1,15 @@
 package com.earth.controller;
 
+import com.earth.dto.PlaceResponse;
+import com.earth.place.PlaceSearchService;
 import com.earth.security.geo.ViewerCountryResolver;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/geo")
@@ -14,10 +19,25 @@ public class GeoController {
     public record ViewerCountryResponse(String countryCode) {
     }
 
-    private final ViewerCountryResolver viewerCountryResolver;
+    /** 실제 접속자 IP. ClientEventController와 같은 전제(Cloudflare가 엣지에서 덮어쓰므로 터널 뒤에서는 위조할 수 없다). */
+    private static final String CLIENT_IP_HEADER = "CF-Connecting-IP";
 
-    public GeoController(ViewerCountryResolver viewerCountryResolver) {
+    private final ViewerCountryResolver viewerCountryResolver;
+    private final PlaceSearchService placeSearchService;
+
+    public GeoController(ViewerCountryResolver viewerCountryResolver, PlaceSearchService placeSearchService) {
         this.viewerCountryResolver = viewerCountryResolver;
+        this.placeSearchService = placeSearchService;
+    }
+
+    /**
+     * 지명·장소 검색(D-34). 지도는 로그인 없이도 보므로 검색도 열어 둔다. 한도는 접속지별로 건다(PlaceSearchService).
+     */
+    @GetMapping("/search")
+    public List<PlaceResponse> search(@RequestParam("q") String query, HttpServletRequest request) {
+        String ip = request.getHeader(CLIENT_IP_HEADER);
+        if (ip == null || ip.isBlank()) ip = request.getRemoteAddr();
+        return placeSearchService.search(query, ip);
     }
 
     /**
