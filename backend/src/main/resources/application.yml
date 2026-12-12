@@ -126,6 +126,9 @@ earth:
     cache-days: 7
     # 지역이 아닌 장소(역·건물)에 그리는 원의 반지름(m).
     circle-radius-m: 50
+    # 입력 중 지역·역 후보(D-35). Nominatim은 자동 완성을 금지해 Photon(같은 OSM 자료, 앞글자 검색용)을 쓴다.
+    photon-url: https://photon.komoot.io
+    suggest-per-minute: 60
   quakes:
     # 이 규모 미만은 지구본에 보이지 않는다(2026-11-18). 피해 판단이 아니라 표시 범위다. 국내 연평균 72.8회 중 2점대가 62회쯤이다.
     min-magnitude: 3.0

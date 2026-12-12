@@ -39,6 +39,7 @@ public enum ErrorCode {
     INVALID_PLACE_QUERY(HttpStatus.BAD_REQUEST, "검색어는 1~80자로 입력해 주세요."),
     PLACE_SEARCH_RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "검색을 너무 자주 하고 있습니다. 잠시 후 다시 시도해 주세요."),
     PLACE_SEARCH_BUSY(HttpStatus.SERVICE_UNAVAILABLE, "검색이 몰리고 있습니다. 잠시 후 다시 시도해 주세요."),
+    PLACE_NOT_FOUND(HttpStatus.NOT_FOUND, "찾는 곳이 없습니다."),
     PLACE_SEARCH_UNAVAILABLE(HttpStatus.BAD_GATEWAY, "지금은 검색할 수 없습니다. 잠시 후 다시 시도해 주세요.");
 
     private final HttpStatus status;

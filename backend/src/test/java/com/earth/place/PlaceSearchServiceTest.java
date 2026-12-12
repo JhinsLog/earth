@@ -60,10 +60,16 @@ class PlaceSearchServiceTest extends IntegrationTest {
             queries.add(query);
             return objectMapper.readTree(answer.apply(query));
         }
+
+        @Override
+        public JsonNode lookup(String osmType, long osmId, double threshold) {
+            queries.add("lookup " + osmType + osmId);
+            return objectMapper.readTree(answer.apply("lookup"));
+        }
     }
 
     private static PlaceSearchProperties properties(int perMinute) {
-        return new PlaceSearchProperties("http://unused", "test", 1, 2000, perMinute, 7, 50);
+        return new PlaceSearchProperties("http://unused", "test", 1, 2000, perMinute, 7, 50, "http://unused", 60);
     }
 
     private PlaceSearchService service(FakeNominatim nominatim, int perMinute) {
@@ -163,5 +169,25 @@ class PlaceSearchServiceTest extends IntegrationTest {
                         e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.INVALID_PLACE_QUERY));
         assertThatThrownBy(() -> service.search("가".repeat(81), ip())).isInstanceOf(EarthApiException.class);
         assertThat(PlaceSearchService.normalize(" 서울\t관악구\n ")).isEqualTo("서울 관악구");
+    }
+
+    @Test
+    @DisplayName("후보에서 고른 지역은 OSM 참조로 경계를 받고, 두 번째부터는 캐시에서 준다. 형식이 틀린 참조는 거절한다")
+    void lookupByRef() {
+        FakeNominatim nominatim = new FakeNominatim(q -> GWANAK);
+        PlaceSearchService service = service(nominatim, 10);
+        String ref = "R" + (System.nanoTime() % 1_000_000_000L);
+
+        PlaceResponse first = service.lookup(ref, ip());
+        PlaceResponse again = service.lookup(ref, ip());
+
+        assertThat(first.kind()).isEqualTo("AREA");
+        assertThat(first.geometry().path("type").asString()).isEqualTo("Polygon");
+        assertThat(again.name()).isEqualTo("관악구");
+        assertThat(nominatim.queries).containsExactly("lookup " + ref);
+        assertThatThrownBy(() -> service.lookup("N123", ip()))
+                .isInstanceOfSatisfying(EarthApiException.class,
+                        e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.INVALID_PLACE_QUERY));
+        assertThatThrownBy(() -> service.lookup("R1&x=2", ip())).isInstanceOf(EarthApiException.class);
     }
 }

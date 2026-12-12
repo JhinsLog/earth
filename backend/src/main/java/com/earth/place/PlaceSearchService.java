@@ -58,7 +58,10 @@ public class PlaceSearchService {
     private static final Pattern CONTROL = Pattern.compile("\\p{Cntrl}");
     private static final Pattern SPACES = Pattern.compile("\\s+");
     /** 응답 모양이 바뀌면 판을 올린다. 옛 캐시(v1, 지름)를 새 모양으로 읽지 않게. */
-    private static final String CACHE_PREFIX = "earth:place-search:v3:";
+    private static final String CACHE_PREFIX = "earth:place-search:v4:";
+    private static final String REF_CACHE_PREFIX = "earth:place-search:ref:v1:";
+    /** 경계를 받을 수 있는 OSM 참조. 관계(R)·길(W)만 다각형이 있다. */
+    private static final Pattern OSM_REF = Pattern.compile("[RW]\\d{1,12}");
     private static final String RATE_PREFIX = "earth:place-search:rate:";
     private static final String GATE_KEY = "earth:place-search:gate";
     private static final RedisScript<Long> INCREMENT_WITH_TTL = RedisScript.of("""
@@ -104,6 +107,34 @@ public class PlaceSearchService {
         Duration ttl = results.isEmpty() ? Duration.ofDays(1) : Duration.ofDays(properties.cacheDays());
         redis.opsForValue().set(cacheKey, objectMapper.writeValueAsString(results), ttl);
         return results;
+    }
+
+    /**
+     * 자동 완성 후보 중 지역을 골랐을 때 그 경계를 받는다(D-35). 후보 목록에는 경계를 싣지 않는다 — 글자를 칠 때마다 다섯 지역의
+     * 경계를 내려보내면 무겁고, Photon은 경계를 주지 않는다. 고른 하나만 Nominatim에서 OSM 참조로 받는다(검색과 같은 차례·캐시·한도).
+     */
+    public PlaceResponse lookup(String ref, String clientIp) {
+        if (ref == null || !OSM_REF.matcher(ref).matches()) throw new EarthApiException(ErrorCode.INVALID_PLACE_QUERY);
+        checkRate(clientIp);
+        String cacheKey = REF_CACHE_PREFIX + ref;
+        String cached = redis.opsForValue().get(cacheKey);
+        if (cached != null) return objectMapper.readValue(cached, PlaceResponse.class);
+
+        PlaceResponse place;
+        try {
+            waitForTurn();
+            JsonNode found = client.lookup(ref.substring(0, 1), Long.parseLong(ref.substring(1)),
+                    NominatimClient.DEFAULT_THRESHOLD);
+            if (found == null || !found.isArray() || found.isEmpty()) throw new EarthApiException(ErrorCode.PLACE_NOT_FOUND);
+            JsonNode item = found.get(0);
+            place = toPlace(item, item.path("category").asString(""));
+        } catch (IllegalStateException e) {
+            log.warn("장소 경계 조회 실패: {}", e.getMessage());
+            throw new EarthApiException(ErrorCode.PLACE_SEARCH_UNAVAILABLE);
+        }
+        if (place == null) throw new EarthApiException(ErrorCode.PLACE_NOT_FOUND);
+        redis.opsForValue().set(cacheKey, objectMapper.writeValueAsString(place), Duration.ofDays(properties.cacheDays()));
+        return place;
     }
 
     private List<PlaceResponse> fetch(String query) {
@@ -152,10 +183,10 @@ public class PlaceSearchService {
         double dLat = Math.toDegrees(radius / 6_371_000.0);
         double dLon = dLat / Math.cos(Math.toRadians(lat));
         return new PlaceResponse(first.kind(), first.name(), first.address(), lat, lon,
-                new double[]{lon - dLon, lat - dLat, lon + dLon, lat + dLat}, first.geometry(), radius);
+                new double[]{lon - dLon, lat - dLat, lon + dLon, lat + dLat}, first.geometry(), radius, first.osmRef());
     }
 
-    private PlaceResponse toPlace(JsonNode item, String category) {
+    PlaceResponse toPlace(JsonNode item, String category) {
         double lat;
         double lon;
         double[] bbox;
@@ -177,12 +208,12 @@ public class PlaceSearchService {
         boolean area = AREA_CATEGORIES.contains(category)
                 && (geometryType.equals("Polygon") || geometryType.equals("MultiPolygon"));
         if (!area) {
-            return new PlaceResponse("PLACE", name, address, lat, lon, bbox, null, properties.circleRadiusM());
+            return new PlaceResponse("PLACE", name, address, lat, lon, bbox, null, properties.circleRadiusM(), null);
         }
         if (geometry.toString().length() > MAX_GEOMETRY_CHARS) {
             geometry = coarser(item, bbox);
         }
-        return new PlaceResponse("AREA", name, address, lat, lon, bbox, geometry, properties.circleRadiusM());
+        return new PlaceResponse("AREA", name, address, lat, lon, bbox, geometry, properties.circleRadiusM(), null);
     }
 
     /** 나라처럼 큰 경계를 크기에 맞춰 거칠게 다시 받는다. 그래도 크면 경계 없이 bbox만 준다. */
@@ -203,7 +234,7 @@ public class PlaceSearchService {
     }
 
     /** 이미 담은 결과 중 같은 이름·종류로 가까이 있는 것의 위치. 없으면 -1. */
-    private static int sameAs(List<PlaceResponse> results, PlaceResponse place) {
+    static int sameAs(List<PlaceResponse> results, PlaceResponse place) {
         for (int i = 0; i < results.size(); i++) {
             PlaceResponse r = results.get(i);
             if (r.name().equals(place.name()) && r.kind().equals(place.kind())
@@ -229,7 +260,7 @@ public class PlaceSearchService {
         }
     }
 
-    private void checkRate(String clientIp) {
+    void checkRate(String clientIp) {
         String key = RATE_PREFIX + sha256(clientIp == null ? "" : clientIp);
         Long count = redis.execute(INCREMENT_WITH_TTL, List.of(key), String.valueOf(Duration.ofMinutes(1).toMillis()));
         if (count != null && count > properties.perMinute()) {
@@ -242,7 +273,7 @@ public class PlaceSearchService {
         return SPACES.matcher(CONTROL.matcher(raw).replaceAll(" ")).replaceAll(" ").strip();
     }
 
-    private static String sha256(String value) {
+    static String sha256(String value) {
         try {
             return HexFormat.of().formatHex(
                     MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));
@@ -251,7 +282,7 @@ public class PlaceSearchService {
         }
     }
 
-    private static double distanceKm(double lat1, double lon1, double lat2, double lon2) {
+    static double distanceKm(double lat1, double lon1, double lat2, double lon2) {
         double dLat = Math.toRadians(lat2 - lat1);
         double dLon = Math.toRadians(lon2 - lon1);
         double h = Math.sin(dLat / 2) * Math.sin(dLat / 2)

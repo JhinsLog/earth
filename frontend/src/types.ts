@@ -229,7 +229,7 @@ export interface Quake {
 }
 
 /**
- * 지명·장소 검색 결과(GET /api/geo/search, D-34). 백엔드 PlaceResponse와 1:1.
+ * 지명·장소 검색 결과(GET /api/geo/search, D-34)와 입력 중 후보(GET /api/geo/suggest, D-35). 백엔드 PlaceResponse와 1:1.
  * AREA는 행정구역·섬처럼 경계를 띠로 그리는 지역, PLACE는 역·건물처럼 중심에 원을 그리는 장소다.
  */
 export interface PlaceResult {
@@ -244,6 +244,8 @@ export interface PlaceResult {
   geometry: PlaceGeometry | null
   /** 장소 원의 반지름(m). */
   circleRadiusM: number
+  /** 입력 중 후보 중 지역의 OSM 참조. 고를 때 GET /api/geo/place?ref=로 경계를 받는다(D-35). 그 밖에는 null. */
+  osmRef?: string | null
 }
 
 /** 검색 결과의 경계. GeoJSON 타입 패키지를 직접 의존하지 않으려고 필요한 두 모양만 적는다. */
