@@ -16,7 +16,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param maxWaitMs        간격을 기다리다 포기하는 시간. 넘으면 "검색이 몰린다"고 알린다
  * @param perMinute        접속지(IP)마다 1분에 받는 검색 수
  * @param cacheDays        같은 검색어의 결과를 다시 쓰는 기간. 지명 경계는 거의 바뀌지 않는다
- * @param circleDiameterM  지역이 아닌 장소(역·건물)를 표시할 원의 지름. 프론트가 그린다
+ * @param circleRadiusM    지역이 아닌 장소(역·건물)를 표시할 원의 반지름. 프론트가 그린다. 지름 50m는 역 하나보다 작아 점처럼 보였다(2026-12-13)
  */
 @ConfigurationProperties(prefix = "earth.place-search")
 public record PlaceSearchProperties(
@@ -26,5 +26,5 @@ public record PlaceSearchProperties(
         @DefaultValue("4000") long maxWaitMs,
         @DefaultValue("10") int perMinute,
         @DefaultValue("7") int cacheDays,
-        @DefaultValue("50") int circleDiameterM) {
+        @DefaultValue("50") int circleRadiusM) {
 }

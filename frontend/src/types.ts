@@ -242,7 +242,8 @@ export interface PlaceResult {
   bbox: [number, number, number, number]
   /** AREA일 때만. 너무 큰 경계(나라 등)는 null일 수 있고 그때는 bbox로만 화면을 맞춘다. */
   geometry: PlaceGeometry | null
-  circleDiameterM: number
+  /** 장소 원의 반지름(m). */
+  circleRadiusM: number
 }
 
 /** 검색 결과의 경계. GeoJSON 타입 패키지를 직접 의존하지 않으려고 필요한 두 모양만 적는다. */

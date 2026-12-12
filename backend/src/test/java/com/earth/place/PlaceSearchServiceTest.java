@@ -89,7 +89,7 @@ class PlaceSearchServiceTest extends IntegrationTest {
     }
 
     @Test
-    @DisplayName("'~역'은 역으로 먼저 찾고, 같은 역의 여러 지점은 하나로 묶어 장소(PLACE, 원 50m)로 돌려준다")
+    @DisplayName("'~역'은 역으로 먼저 찾고, 같은 역의 여러 지점은 하나로 묶어 장소(PLACE, 반지름 50m 원)로 돌려준다")
     void stationFirst() {
         FakeNominatim nominatim = new FakeNominatim(q -> q.endsWith(" station") ? GANGNAM_STATION : "[]");
         String stem = "강남" + UUID.randomUUID().toString().substring(0, 4);
@@ -100,7 +100,7 @@ class PlaceSearchServiceTest extends IntegrationTest {
         assertThat(results.getFirst().kind()).isEqualTo("PLACE");
         assertThat(results.getFirst().name()).isEqualTo("강남역");
         assertThat(results.getFirst().geometry()).isNull();
-        assertThat(results.getFirst().circleDiameterM()).isEqualTo(50);
+        assertThat(results.getFirst().circleRadiusM()).isEqualTo(50);
     }
 
     @Test

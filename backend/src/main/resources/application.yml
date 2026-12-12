@@ -124,8 +124,8 @@ earth:
     min-interval-ms: 1100
     per-minute: 10
     cache-days: 7
-    # 지역이 아닌 장소(역·건물)에 그리는 원의 지름(m).
-    circle-diameter-m: 50
+    # 지역이 아닌 장소(역·건물)에 그리는 원의 반지름(m).
+    circle-radius-m: 50
   quakes:
     # 이 규모 미만은 지구본에 보이지 않는다(2026-11-18). 피해 판단이 아니라 표시 범위다. 국내 연평균 72.8회 중 2점대가 62회쯤이다.
     min-magnitude: 3.0

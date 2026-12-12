@@ -51,7 +51,8 @@ public class PlaceSearchService {
     private static final double SAME_PLACE_KM = 0.5;
     private static final Pattern CONTROL = Pattern.compile("\\p{Cntrl}");
     private static final Pattern SPACES = Pattern.compile("\\s+");
-    private static final String CACHE_PREFIX = "earth:place-search:v1:";
+    /** 응답 모양이 바뀌면 판을 올린다. 옛 캐시(v1, 지름)를 새 모양으로 읽지 않게. */
+    private static final String CACHE_PREFIX = "earth:place-search:v2:";
     private static final String RATE_PREFIX = "earth:place-search:rate:";
     private static final String GATE_KEY = "earth:place-search:gate";
     private static final RedisScript<Long> INCREMENT_WITH_TTL = RedisScript.of("""
@@ -148,12 +149,12 @@ public class PlaceSearchService {
         boolean area = AREA_CATEGORIES.contains(category)
                 && (geometryType.equals("Polygon") || geometryType.equals("MultiPolygon"));
         if (!area) {
-            return new PlaceResponse("PLACE", name, address, lat, lon, bbox, null, properties.circleDiameterM());
+            return new PlaceResponse("PLACE", name, address, lat, lon, bbox, null, properties.circleRadiusM());
         }
         if (geometry.toString().length() > MAX_GEOMETRY_CHARS) {
             geometry = coarser(item, bbox);
         }
-        return new PlaceResponse("AREA", name, address, lat, lon, bbox, geometry, properties.circleDiameterM());
+        return new PlaceResponse("AREA", name, address, lat, lon, bbox, geometry, properties.circleRadiusM());
     }
 
     /** 나라처럼 큰 경계를 크기에 맞춰 거칠게 다시 받는다. 그래도 크면 경계 없이 bbox만 준다. */

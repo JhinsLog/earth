@@ -100,7 +100,7 @@ const QUESTION_LAYER_ID = 'flares-question'
 const QUESTION_HOT_LAYER_ID = 'flares-question-hot'
 const FLARE_CLICK_LAYER_IDS = ['flares-aura-layer', 'flares-body', QUESTION_LAYER_ID] as const
 const DRAFT_CLICK_LAYER_IDS = ['drafts-aura-layer', 'drafts-body'] as const
-/** 검색한 곳의 표시(D-34). 지역은 경계를 띠로, 장소는 지름 circleDiameterM의 원으로. 플레어 아래에 깔아 플레어를 가리지 않는다. */
+/** 검색한 곳의 표시(D-34). 지역은 경계를 띠로, 장소는 반지름 circleRadiusM의 원으로. 플레어 아래에 깔아 플레어를 가리지 않는다. */
 const PLACE_SOURCE_ID = 'earth-place-source'
 const PLACE_FILL_LAYER_ID = 'place-fill'
 const PLACE_GLOW_LAYER_ID = 'place-glow'
@@ -113,8 +113,8 @@ const PLACE_LINE_COLOR = '#f4f8ff'
 const PLACE_GLOW_COLOR = '#9fd6ff'
 /** 지역으로 이동할 때의 최대 배율. 동 하나도 골목이 보일 만큼이면 충분하다. */
 const PLACE_AREA_MAX_ZOOM = 15
-/** 장소(원)로 이동할 때의 배율. 지름 50m 원이 화면에서 손가락 하나 크기쯤 된다. */
-const PLACE_POINT_ZOOM = 17.5
+/** 장소(원)로 이동할 때의 배율. 반지름 50m 원이 화면 가운데에 넉넉히 보인다. */
+const PLACE_POINT_ZOOM = 16.5
 
 /**
  * 화면에 보이는 지구 원판의 반지름(px). 중심에서 동쪽 대원을 따라 60~90° 떨어진 점들을 투영해 가장 먼 거리를
@@ -305,7 +305,8 @@ function toPlaceGeoJson(place: PlaceResult | null) {
     features.push({
       type: 'Feature',
       properties: {},
-      geometry: circlePolygon(place.latitude, place.longitude, place.circleDiameterM / 2000),
+      // 백엔드가 아직 옛 응답(지름 필드)을 주는 배포 사이에는 반지름이 없다. 그때도 원이 사라지지 않게 50m로 그린다.
+      geometry: circlePolygon(place.latitude, place.longitude, (place.circleRadiusM ?? 50) / 1000),
     })
   }
   return { type: 'FeatureCollection' as const, features }
