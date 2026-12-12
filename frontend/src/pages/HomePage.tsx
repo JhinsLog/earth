@@ -25,8 +25,7 @@ import { useMyLocation } from '../hooks/useMyLocation'
 import { api } from '../lib/api'
 import { onReconnect } from '../lib/ws'
 import { approximateLongitudeFromTimezone, detectApproximateLocation, type GeoPoint } from '../lib/geolocate'
-import { isNoticeOrigin, isOpenQuestion } from '../types'
-import type { EarthUser, Flare, FlareCategory, FlareOrigin, PlaceResult } from '../types'
+import type { EarthUser, Flare, FlareCategory, PlaceResult } from '../types'
 import { trackAction } from '../lib/telemetry'
 import './HomePage.css'
 
@@ -52,30 +51,14 @@ const FLASHLIGHT_HINT = TOUCH_DEVICE ? (
   <><strong>우클릭</strong>으로 비춰 보기</>
 )
 
-/** 옵션 스위치로 주체별 플레어를 거른다. 사용자 플레어는 늘 보인다. API는 V15 전 값이라 공공 정보로 본다. */
-function originShown(origin: FlareOrigin, publicFlares: boolean, noticeFlares: boolean): boolean {
-  if (isNoticeOrigin(origin)) return noticeFlares
-  if (origin === 'PUBLIC' || origin === 'API') return publicFlares
-  return true
-}
-
-interface FlareFilter {
-  publicFlares: boolean
-  noticeFlares: boolean
-  questionFlares: boolean
-  hiddenCategories: FlareCategory[]
-}
-
 /**
- * 필터(D-31, D-32)를 통과하는가. 분류와 출처를 따로 거른다 — 둘 다 켜져 있어야 보인다. 그래서 '사고'를 끄면 사람이 남긴 사고와
- * 공공 정보 교통사고가 함께 사라지고, '공공 정보'를 끄면 공공 정보가 분류와 상관없이 사라진다. 답을 기다리는 질문은 분류를
- * 고르지 않았을 수 있어(기타) '질문' 스위치만 따른다. 위치만 받는 플레어(restricted)는 분류·출처를 모르므로 남긴다.
+ * 필터(D-37)를 통과하는가. 분류 하나로만 거른다 — 누가 올렸는지(사용자·공공 정보·공식 안내·질문)는 보지 않는다.
+ * 예전에는 출처 스위치가 따로 있어(D-32) '레저'를 켜도 '공식 안내'를 끄면 스키장 개장이 사라졌다. 사용자는 "레저를 켜면 스키장이
+ * 나온다"를 기대했다. 위치만 받는 플레어(restricted)는 분류를 모르므로 남긴다.
  */
-function passesFilter(flare: Flare, f: FlareFilter): boolean {
-  if (isOpenQuestion(flare)) return f.questionFlares
+function passesFilter(flare: Flare, hiddenCategories: FlareCategory[]): boolean {
   if (flare.restricted) return true
-  if (!originShown(flare.origin, f.publicFlares, f.noticeFlares)) return false
-  return !f.hiddenCategories.includes(flare.category)
+  return !hiddenCategories.includes(flare.category)
 }
 
 export default function HomePage() {
@@ -91,28 +74,24 @@ export default function HomePage() {
     pruneExpired,
   } = useFlareStore()
   const { accessToken, user, setUser } = useAuthStore()
-  const publicFlares = useSettingsStore((s) => s.publicFlares)
-  const noticeFlares = useSettingsStore((s) => s.noticeFlares)
-  const questionFlares = useSettingsStore((s) => s.questionFlares)
   const hiddenCategories = useSettingsStore((s) => s.hiddenCategories)
-  // 화면에서만 거른다(docs/decisions.md). 제한 응답은 출처를 담지 않으므로 스위치와 무관하게 남는다.
+  // 화면에서만 거른다(docs/decisions.md). 제한 응답은 분류를 담지 않으므로 필터와 무관하게 남는다.
   const blockedIds = useBlockStore((s) => s.blockedIds)
   // 차단한 사람의 플레어도 여기서 거른다. 실시간으로 온 것과 REST로 받은 것이 모두 이 목록을 거친다.
   // 제한 응답(비로그인)에는 작성자가 없지만, 차단은 로그인해야 쓸 수 있어 상관없다.
   // 필터로 숨긴 수도 함께 센다. 숨긴 것이 있다고 알리지 않으면 "아무 일도 없네"로 오해한다. 차단한 사람의 것은 세지 않는다.
   const { visibleFlares, hiddenByFilter } = useMemo(() => {
-    const filter = { publicFlares, noticeFlares, questionFlares, hiddenCategories }
     const visible: Flare[] = []
     let hidden = 0
     for (const e of flares) {
       if (!e.restricted && blockedIds.has(e.authorId)) continue
-      if (passesFilter(e, filter)) visible.push(e)
+      if (passesFilter(e, hiddenCategories)) visible.push(e)
       else hidden++
     }
     return { visibleFlares: visible, hiddenByFilter: hidden }
-  }, [flares, publicFlares, noticeFlares, questionFlares, hiddenCategories, blockedIds])
-  // 기상청 지진 통보. 사람이 남기는 플레어가 아니라 공공 자료라 '공공 정보' 스위치를 함께 따른다.
-  const quakes = useQuakes(publicFlares)
+  }, [flares, hiddenCategories, blockedIds])
+  // 지진 통보(기상청·USGS). 분류가 있는 플레어가 아니라 필터와 상관없이 늘 보인다(D-37).
+  const quakes = useQuakes()
   const { drafts, addDraft, removeDraft, soonestRemainingMs } = useDraftFlares()
   // 내 위치는 여기서만 소유하고 필요한 두 곳에만 내려보낸다. 서버로는 나가지 않는다.
   const { myLocation, locating, locateError, locate } = useMyLocation()

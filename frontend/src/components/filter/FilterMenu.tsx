@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSettingsStore } from '../../store/settingsStore'
-import { FLARE_CATEGORY_LABEL, USER_FLARE_CATEGORIES } from '../../types'
+import { FILTER_CATEGORIES, FLARE_CATEGORY_LABEL } from '../../types'
 import { trackAction } from '../../lib/telemetry'
 import '../settings/SettingsMenu.css'
 import './FilterMenu.css'
@@ -12,24 +12,16 @@ interface Props {
 
 /**
  * 무엇을 볼지 고르는 필터(D-31). 지도에는 플레어에 글자·그림을 붙이지 않고 빛만 두므로, 원하는 플레어만 남기는 일은 여기서 한다.
- * 옵션(SettingsMenu)은 지구를 어떻게 볼지(자전·달빛 등)라 따로 둔다. 공공 정보·공식 안내 스위치도 "무엇을 볼지"라 옵션에서 옮겨 왔다.
+ * 옵션(SettingsMenu)은 지구를 어떻게 볼지(자전·달빛 등)라 따로 둔다.
+ * 거르는 기준은 분류 하나뿐이다(D-37). 출처(질문·공공 정보·공식 안내) 스위치가 따로 있을 때는 '레저'를 켜도 '공식 안내'가 꺼져 있으면
+ * 스키장 개장이 안 보였다.
  * 모양과 여닫는 방식은 옵션과 같게 하려고 옵션의 스타일을 함께 쓴다.
  */
 export default function FilterMenu({ hiddenCount }: Props) {
-  const {
-    hiddenCategories,
-    setCategoryShown,
-    questionFlares,
-    setQuestionFlares,
-    publicFlares,
-    setPublicFlares,
-    noticeFlares,
-    setNoticeFlares,
-    resetFilters,
-  } = useSettingsStore()
+  const { hiddenCategories, setCategoryShown, resetFilters } = useSettingsStore()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
-  const active = hiddenCategories.length > 0 || !questionFlares || !publicFlares || !noticeFlares
+  const active = hiddenCategories.length > 0
 
   useEffect(() => {
     if (!open) return
@@ -85,21 +77,12 @@ export default function FilterMenu({ hiddenCount }: Props) {
       {open && (
         <div className="settings__panel" role="dialog" aria-label="필터">
           <div className="settings__title">필터</div>
-          {/* 분류와 출처는 따로 거른다(D-32). 둘 다 켜져 있어야 보인다. */}
-          <div className="filter__group">분류</div>
           <div className="settings__rows">
-            {USER_FLARE_CATEGORIES.map((category) =>
+            {FILTER_CATEGORIES.map((category) =>
               row(category, FLARE_CATEGORY_LABEL[category], !hiddenCategories.includes(category), (on) =>
                 setCategoryShown(category, on),
               ),
             )}
-          </div>
-          <div className="filter__divider" />
-          <div className="filter__group">출처</div>
-          <div className="settings__rows">
-            {row('question', '질문', questionFlares, setQuestionFlares)}
-            {row('public', '공공 정보', publicFlares, setPublicFlares)}
-            {row('notice', '공식 안내', noticeFlares, setNoticeFlares)}
           </div>
           <button className="filter__reset" onClick={resetFilters} disabled={!active}>
             전체

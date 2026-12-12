@@ -6,16 +6,16 @@ import type { Quake } from '../types'
 const REFRESH_MS = 60 * 1000
 
 /**
- * 최근 지진(기상청 통보 + 한반도 밖 USGS, 같은 지진이면 기상청). 꺼져 있으면(옵션의 '공공 정보') 묻지 않고 빈 목록이다.
+ * 최근 지진(기상청 통보 + 한반도 밖 USGS, 같은 지진이면 기상청). 예전에는 '공공 정보' 스위치를 따랐는데, 출처 필터를 없애며(D-37)
+ * 늘 보인다. 지진은 분류가 있는 플레어가 아니라 필터 대상이 아니다.
  *
  * <p>지진은 장식이 아니라 정보지만, 받지 못해도 지구본은 정상이어야 한다. 실패하면 마지막으로 받은 목록을 그대로 둔다.
  * 로그인 토큰이 필요 없는 공개 자료라 api 클라이언트(토큰 갱신)를 거치지 않고 fetch로 받는다.
  */
-export function useQuakes(enabled: boolean): Quake[] {
+export function useQuakes(): Quake[] {
   const [quakes, setQuakes] = useState<Quake[]>([])
 
   useEffect(() => {
-    if (!enabled) return
     const abort = new AbortController()
     const load = async () => {
       try {
@@ -33,7 +33,7 @@ export function useQuakes(enabled: boolean): Quake[] {
       abort.abort()
       window.clearInterval(timer)
     }
-  }, [enabled])
+  }, [])
 
-  return enabled ? quakes : []
+  return quakes
 }

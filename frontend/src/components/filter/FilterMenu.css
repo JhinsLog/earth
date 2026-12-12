@@ -24,12 +24,6 @@
   backdrop-filter: blur(6px);
 }
 
-.filter__divider {
-  height: 1px;
-  margin: 10px 0;
-  background: rgba(255, 255, 255, 0.1);
-}
-
 .filter__reset {
   width: 100%;
   margin-top: 12px;
@@ -50,11 +44,4 @@
 .filter__reset:disabled {
   opacity: 0.4;
   cursor: default;
-}
-
-/* 분류·출처 묶음 이름. 옵션 창 제목보다 한 단계 작게. */
-.filter__group {
-  margin-bottom: 6px;
-  font-size: 11px;
-  color: #8fa3bf;
 }

@@ -155,6 +155,13 @@ export const USER_FLARE_CATEGORIES = (Object.keys(FLARE_CATEGORY_LABEL) as Flare
     a === 'ETC' ? 1 : b === 'ETC' ? -1 : FLARE_CATEGORY_LABEL[a].localeCompare(FLARE_CATEGORY_LABEL[b], 'ko'),
   )
 
+/**
+ * 필터에 보이는 분류(D-37). 사용자가 고를 수 없는 화산도 거를 수는 있어야 해 넣는다. 순서는 USER_FLARE_CATEGORIES와 같다.
+ */
+export const FILTER_CATEGORIES = (Object.keys(FLARE_CATEGORY_LABEL) as FlareCategory[]).sort((a, b) =>
+  a === 'ETC' ? 1 : b === 'ETC' ? -1 : FLARE_CATEGORY_LABEL[a].localeCompare(FLARE_CATEGORY_LABEL[b], 'ko'),
+)
+
 /** 상세 화면의 생성 주체 표시. 외부 데이터 플레어는 작성자 이름 자리에 출처 이름(예: 서울시 교통정보)이 온다. */
 export const FLARE_ORIGIN_LABEL: Record<FlareOrigin, string> = {
   USER: '관측자',
