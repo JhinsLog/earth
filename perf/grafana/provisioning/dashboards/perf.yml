@@ -1,0 +1,17 @@
+# 성능 테스트 화면. 맨 위가 개요(성능 테스트 전체), 그 아래로 테스트별 화면을 둔다.
+# 저장소의 JSON이 원본이고 화면에서 고친 것은 저장되지 않는다(운영 Grafana와 같은 방식).
+apiVersion: 1
+providers:
+  - name: perf
+    folder: 성능 테스트
+    type: file
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards
+  # 운영 서버 화면(monitoring/의 원본을 그대로 마운트). 같은 폴더에 "서버 상세"로 함께 둔다.
+  - name: server
+    folder: 성능 테스트
+    type: file
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards-server

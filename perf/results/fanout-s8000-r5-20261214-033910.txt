@@ -1,0 +1,15 @@
+
+
+  █ TOTAL RESULTS 
+
+    HTTP
+    http_req_duration...: avg=0s med=0s p(90)=0s p(95)=0s p(99)=0s max=0s
+    http_req_failed.....: 100.00% 1 out of 1
+    http_reqs...........: 1       95.107436/s
+
+    NETWORK
+    data_received.......: 0 B     0 B/s
+    data_sent...........: 0 B     0 B/s
+
+
+

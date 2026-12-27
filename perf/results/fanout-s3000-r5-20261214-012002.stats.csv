@@ -1,0 +1,120 @@
+1797178802,earth-loadtest-backend-1,121.05%,926.6MiB / 1.5GiB
+1797178802,earth-loadtest-redis-1,0.52%,11.48MiB / 7.421GiB
+1797178802,earth-loadtest-postgres-1,5.44%,97.71MiB / 7.421GiB
+1797178802,earth-loadtest-k6,41.16%,57.3MiB / 7.421GiB
+1797178802,outbound-queue,1.0,
+1797178806,earth-loadtest-k6,43.48%,134.7MiB / 7.421GiB
+1797178806,earth-loadtest-backend-1,116.94%,960.2MiB / 1.5GiB
+1797178806,earth-loadtest-redis-1,4.99%,11.48MiB / 7.421GiB
+1797178806,earth-loadtest-postgres-1,0.00%,97.71MiB / 7.421GiB
+1797178806,outbound-queue,0.0,
+1797178810,earth-loadtest-k6,30.85%,216.4MiB / 7.421GiB
+1797178810,earth-loadtest-backend-1,119.05%,1.006GiB / 1.5GiB
+1797178810,earth-loadtest-redis-1,4.47%,11.48MiB / 7.421GiB
+1797178810,earth-loadtest-postgres-1,0.01%,97.71MiB / 7.421GiB
+1797178810,outbound-queue,0.0,
+1797178814,earth-loadtest-k6,0.78%,216.6MiB / 7.421GiB
+1797178814,earth-loadtest-backend-1,0.32%,1.003GiB / 1.5GiB
+1797178814,earth-loadtest-redis-1,1.98%,11.48MiB / 7.421GiB
+1797178814,earth-loadtest-postgres-1,0.00%,97.71MiB / 7.421GiB
+1797178814,outbound-queue,0.0,
+1797178819,earth-loadtest-k6,0.52%,217MiB / 7.421GiB
+1797178819,earth-loadtest-backend-1,0.18%,1.003GiB / 1.5GiB
+1797178819,earth-loadtest-redis-1,1.28%,11.48MiB / 7.421GiB
+1797178819,earth-loadtest-postgres-1,0.00%,97.71MiB / 7.421GiB
+1797178819,outbound-queue,0.0,
+1797178823,earth-loadtest-k6,127.55%,322.2MiB / 7.421GiB
+1797178823,earth-loadtest-backend-1,91.53%,1.053GiB / 1.5GiB
+1797178823,earth-loadtest-redis-1,1.35%,11.48MiB / 7.421GiB
+1797178823,earth-loadtest-postgres-1,7.54%,97.73MiB / 7.421GiB
+1797178823,outbound-queue,1193.0,
+1797178827,earth-loadtest-k6,144.17%,339MiB / 7.421GiB
+1797178827,earth-loadtest-backend-1,79.03%,1.053GiB / 1.5GiB
+1797178827,earth-loadtest-redis-1,6.13%,11.48MiB / 7.421GiB
+1797178827,earth-loadtest-postgres-1,4.42%,97.75MiB / 7.421GiB
+1797178827,outbound-queue,1133.0,
+1797178832,earth-loadtest-k6,122.62%,338.8MiB / 7.421GiB
+1797178832,earth-loadtest-backend-1,74.12%,1.053GiB / 1.5GiB
+1797178832,earth-loadtest-redis-1,4.58%,11.48MiB / 7.421GiB
+1797178832,earth-loadtest-postgres-1,5.27%,97.74MiB / 7.421GiB
+1797178832,outbound-queue,0.0,
+1797178836,earth-loadtest-k6,142.27%,345.3MiB / 7.421GiB
+1797178836,earth-loadtest-backend-1,71.35%,1.053GiB / 1.5GiB
+1797178836,earth-loadtest-redis-1,5.97%,11.48MiB / 7.421GiB
+1797178836,earth-loadtest-postgres-1,4.57%,97.79MiB / 7.421GiB
+1797178836,outbound-queue,0.0,
+1797178840,earth-loadtest-k6,128.62%,343.8MiB / 7.421GiB
+1797178840,earth-loadtest-backend-1,84.57%,1.055GiB / 1.5GiB
+1797178840,earth-loadtest-redis-1,1.01%,11.48MiB / 7.421GiB
+1797178840,earth-loadtest-postgres-1,4.48%,97.82MiB / 7.421GiB
+1797178840,outbound-queue,0.0,
+1797178845,earth-loadtest-k6,137.76%,355.5MiB / 7.421GiB
+1797178845,earth-loadtest-backend-1,84.56%,1.053GiB / 1.5GiB
+1797178845,earth-loadtest-redis-1,1.14%,11.48MiB / 7.421GiB
+1797178845,earth-loadtest-postgres-1,5.99%,97.83MiB / 7.421GiB
+1797178845,outbound-queue,0.0,
+1797178849,earth-loadtest-k6,128.55%,361.2MiB / 7.421GiB
+1797178849,earth-loadtest-backend-1,88.03%,1.054GiB / 1.5GiB
+1797178849,earth-loadtest-redis-1,1.17%,11.48MiB / 7.421GiB
+1797178849,earth-loadtest-postgres-1,5.73%,97.84MiB / 7.421GiB
+1797178849,outbound-queue,0.0,
+1797178853,earth-loadtest-k6,150.63%,363.1MiB / 7.421GiB
+1797178853,earth-loadtest-backend-1,99.51%,1.058GiB / 1.5GiB
+1797178853,earth-loadtest-redis-1,0.89%,11.48MiB / 7.421GiB
+1797178853,earth-loadtest-postgres-1,10.57%,97.85MiB / 7.421GiB
+1797178853,outbound-queue,1.0,
+1797178857,earth-loadtest-k6,133.99%,366.4MiB / 7.421GiB
+1797178857,earth-loadtest-backend-1,84.60%,1.054GiB / 1.5GiB
+1797178857,earth-loadtest-redis-1,0.95%,11.48MiB / 7.421GiB
+1797178857,earth-loadtest-postgres-1,9.51%,101.7MiB / 7.421GiB
+1797178857,outbound-queue,2219.0,
+1797178862,earth-loadtest-k6,122.28%,373.7MiB / 7.421GiB
+1797178862,earth-loadtest-backend-1,84.94%,1.054GiB / 1.5GiB
+1797178862,earth-loadtest-redis-1,5.76%,11.48MiB / 7.421GiB
+1797178862,earth-loadtest-postgres-1,5.22%,97.86MiB / 7.421GiB
+1797178862,outbound-queue,0.0,
+1797178866,earth-loadtest-k6,128.28%,367.9MiB / 7.421GiB
+1797178866,earth-loadtest-backend-1,84.26%,1.054GiB / 1.5GiB
+1797178866,earth-loadtest-redis-1,1.19%,11.48MiB / 7.421GiB
+1797178866,earth-loadtest-postgres-1,7.63%,97.89MiB / 7.421GiB
+1797178866,outbound-queue,511.0,
+1797178870,earth-loadtest-k6,119.26%,361.5MiB / 7.421GiB
+1797178870,earth-loadtest-backend-1,80.74%,1.054GiB / 1.5GiB
+1797178870,earth-loadtest-redis-1,1.16%,11.48MiB / 7.421GiB
+1797178870,earth-loadtest-postgres-1,6.51%,98.57MiB / 7.421GiB
+1797178870,outbound-queue,1119.0,
+1797178875,earth-loadtest-k6,129.76%,377.5MiB / 7.421GiB
+1797178875,earth-loadtest-backend-1,81.28%,1.054GiB / 1.5GiB
+1797178875,earth-loadtest-redis-1,1.27%,11.48MiB / 7.421GiB
+1797178875,earth-loadtest-postgres-1,5.85%,97.94MiB / 7.421GiB
+1797178875,outbound-queue,0.0,
+1797178879,earth-loadtest-k6,119.54%,375.7MiB / 7.421GiB
+1797178879,earth-loadtest-backend-1,76.02%,1.054GiB / 1.5GiB
+1797178879,earth-loadtest-redis-1,1.13%,11.48MiB / 7.421GiB
+1797178879,earth-loadtest-postgres-1,13.89%,97.95MiB / 7.421GiB
+1797178879,outbound-queue,2554.0,
+1797178883,earth-loadtest-k6,0.76%,378.6MiB / 7.421GiB
+1797178883,earth-loadtest-backend-1,1.21%,1.054GiB / 1.5GiB
+1797178883,earth-loadtest-redis-1,1.93%,11.48MiB / 7.421GiB
+1797178883,earth-loadtest-postgres-1,0.02%,97.95MiB / 7.421GiB
+1797178883,outbound-queue,0.0,
+1797178888,earth-loadtest-k6,0.75%,378.6MiB / 7.421GiB
+1797178888,earth-loadtest-backend-1,0.28%,1.054GiB / 1.5GiB
+1797178888,earth-loadtest-redis-1,2.55%,11.48MiB / 7.421GiB
+1797178888,earth-loadtest-postgres-1,0.04%,97.96MiB / 7.421GiB
+1797178888,outbound-queue,0.0,
+1797178892,earth-loadtest-k6,0.66%,384.2MiB / 7.421GiB
+1797178892,earth-loadtest-backend-1,0.37%,1.054GiB / 1.5GiB
+1797178892,earth-loadtest-redis-1,6.02%,11.5MiB / 7.421GiB
+1797178892,earth-loadtest-postgres-1,0.02%,97.96MiB / 7.421GiB
+1797178892,outbound-queue,0.0,
+1797178896,earth-loadtest-k6,0.86%,388.2MiB / 7.421GiB
+1797178896,earth-loadtest-backend-1,0.58%,1.054GiB / 1.5GiB
+1797178896,earth-loadtest-redis-1,1.92%,11.48MiB / 7.421GiB
+1797178896,earth-loadtest-postgres-1,0.02%,97.96MiB / 7.421GiB
+1797178896,outbound-queue,0.0,
+1797178900,earth-loadtest-k6,14.82%,400.5MiB / 7.421GiB
+1797178900,earth-loadtest-backend-1,16.11%,1.063GiB / 1.5GiB
+1797178900,earth-loadtest-redis-1,1.89%,11.48MiB / 7.421GiB
+1797178900,earth-loadtest-postgres-1,0.02%,97.96MiB / 7.421GiB
+1797178900,outbound-queue,0.0,

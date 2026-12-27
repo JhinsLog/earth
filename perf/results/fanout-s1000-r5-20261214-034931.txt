@@ -1,0 +1,36 @@
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    create_failed..................: 0.00%  0 out of 301
+    fanout_latency.................: avg=1.21s    med=145ms   p(90)=4.17s    p(95)=5.46s   p(99)=7.97s   max=12.91s 
+    flares_received................: 301000 3320.347713/s
+    flares_sent....................: 301    3.320348/s
+    stomp_connected................: 1000   11.031056/s
+
+    HTTP
+    http_req_duration..............: avg=172.59ms med=54.4ms  p(90)=497.94ms p(95)=662.5ms p(99)=1.19s   max=1.6s   
+      { expected_response:true }...: avg=172.59ms med=54.4ms  p(90)=497.94ms p(95)=662.5ms p(99)=1.19s   max=1.6s   
+    http_req_failed................: 0.00%  0 out of 352
+    http_reqs......................: 352    3.882932/s
+
+    EXECUTION
+    iteration_duration.............: avg=5.86s    med=89.33ms p(90)=976.95ms p(95)=1m30s   p(99)=1m30s   max=1m30s  
+    iterations.....................: 321    3.540969/s
+    vus............................: 20     min=20        max=27
+    vus_max........................: 30     min=30        max=30
+
+    NETWORK
+    data_received..................: 232 MB 2.6 MB/s
+    data_sent......................: 666 kB 7.3 kB/s
+
+    WEBSOCKET
+    ws_connecting..................: avg=3.59ms   med=2.83ms  p(90)=5.26ms   p(95)=7.61ms  p(99)=20.97ms max=62.65ms
+    ws_msgs_received...............: 302000 3331.378768/s
+    ws_msgs_sent...................: 3000   33.093167/s
+    ws_session_duration............: avg=1m25s    med=1m25s   p(90)=1m29s    p(95)=1m29s   p(99)=1m30s   max=1m30s  
+    ws_sessions....................: 1000   11.031056/s
+
+
+

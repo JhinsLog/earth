@@ -1,0 +1,814 @@
+# HELP application_ready_time_seconds Time taken for the application to be ready to service requests
+# TYPE application_ready_time_seconds gauge
+application_ready_time_seconds{main_application_class="com.earth.EarthApplication"} 22.679
+# HELP application_started_time_seconds Time taken to start the application
+# TYPE application_started_time_seconds gauge
+application_started_time_seconds{main_application_class="com.earth.EarthApplication"} 22.479
+# HELP disk_free_bytes Usable space for path
+# TYPE disk_free_bytes gauge
+disk_free_bytes{path="/app/."} 1.2422303744E10
+# HELP disk_total_bytes Total space for path
+# TYPE disk_total_bytes gauge
+disk_total_bytes{path="/app/."} 3.2145145856E10
+# HELP executor_active_threads The approximate number of threads that are actively executing tasks
+# TYPE executor_active_threads gauge
+executor_active_threads{name="brokerChannelExecutor"} 0.0
+executor_active_threads{name="clientInboundChannelExecutor"} 4.0
+executor_active_threads{name="clientOutboundChannelExecutor"} 2.0
+executor_active_threads{name="messageBrokerTaskScheduler"} 0.0
+# HELP executor_completed_tasks_total The approximate total number of tasks that have completed execution
+# TYPE executor_completed_tasks_total counter
+executor_completed_tasks_total{name="brokerChannelExecutor"} 0.0
+executor_completed_tasks_total{name="clientInboundChannelExecutor"} 124090.0
+executor_completed_tasks_total{name="clientOutboundChannelExecutor"} 4765814.0
+executor_completed_tasks_total{name="messageBrokerTaskScheduler"} 1.0
+# HELP executor_pool_core_threads The core number of threads for the pool
+# TYPE executor_pool_core_threads gauge
+executor_pool_core_threads{name="brokerChannelExecutor"} 0.0
+executor_pool_core_threads{name="clientInboundChannelExecutor"} 4.0
+executor_pool_core_threads{name="clientOutboundChannelExecutor"} 4.0
+executor_pool_core_threads{name="messageBrokerTaskScheduler"} 2.0
+# HELP executor_pool_max_threads The maximum allowed number of threads in the pool
+# TYPE executor_pool_max_threads gauge
+executor_pool_max_threads{name="brokerChannelExecutor"} 1.0
+executor_pool_max_threads{name="clientInboundChannelExecutor"} 2.147483647E9
+executor_pool_max_threads{name="clientOutboundChannelExecutor"} 2.147483647E9
+executor_pool_max_threads{name="messageBrokerTaskScheduler"} 2.147483647E9
+# HELP executor_pool_size_threads The current number of threads in the pool
+# TYPE executor_pool_size_threads gauge
+executor_pool_size_threads{name="brokerChannelExecutor"} 0.0
+executor_pool_size_threads{name="clientInboundChannelExecutor"} 4.0
+executor_pool_size_threads{name="clientOutboundChannelExecutor"} 4.0
+executor_pool_size_threads{name="messageBrokerTaskScheduler"} 2.0
+# HELP executor_queue_remaining_tasks The number of additional elements that this queue can ideally accept without blocking
+# TYPE executor_queue_remaining_tasks gauge
+executor_queue_remaining_tasks{name="brokerChannelExecutor"} 0.0
+executor_queue_remaining_tasks{name="clientInboundChannelExecutor"} 2.147474541E9
+executor_queue_remaining_tasks{name="clientOutboundChannelExecutor"} 2.14664508E9
+executor_queue_remaining_tasks{name="messageBrokerTaskScheduler"} 2.147483647E9
+# HELP executor_queued_tasks The approximate number of tasks that are queued for execution
+# TYPE executor_queued_tasks gauge
+executor_queued_tasks{name="brokerChannelExecutor"} 0.0
+executor_queued_tasks{name="clientInboundChannelExecutor"} 9106.0
+executor_queued_tasks{name="clientOutboundChannelExecutor"} 838649.0
+executor_queued_tasks{name="messageBrokerTaskScheduler"} 1.0
+# HELP hikaricp_connections Total connections
+# TYPE hikaricp_connections gauge
+hikaricp_connections{pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_acquire_seconds Connection acquire time
+# TYPE hikaricp_connections_acquire_seconds summary
+hikaricp_connections_acquire_seconds_count{pool="HikariPool-1"} 4892
+hikaricp_connections_acquire_seconds_sum{pool="HikariPool-1"} 9.081929494
+# HELP hikaricp_connections_acquire_seconds_max Connection acquire time
+# TYPE hikaricp_connections_acquire_seconds_max gauge
+hikaricp_connections_acquire_seconds_max{pool="HikariPool-1"} 0.43718897
+# HELP hikaricp_connections_active Active connections
+# TYPE hikaricp_connections_active gauge
+hikaricp_connections_active{pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_creation_seconds Connection creation time
+# TYPE hikaricp_connections_creation_seconds summary
+hikaricp_connections_creation_seconds_count{pool="HikariPool-1"} 0
+hikaricp_connections_creation_seconds_sum{pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_creation_seconds_max Connection creation time
+# TYPE hikaricp_connections_creation_seconds_max gauge
+hikaricp_connections_creation_seconds_max{pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_idle Idle connections
+# TYPE hikaricp_connections_idle gauge
+hikaricp_connections_idle{pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_max Max connections
+# TYPE hikaricp_connections_max gauge
+hikaricp_connections_max{pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_min Min connections
+# TYPE hikaricp_connections_min gauge
+hikaricp_connections_min{pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_pending Pending threads
+# TYPE hikaricp_connections_pending gauge
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_timeout_total Connection timeout total count
+# TYPE hikaricp_connections_timeout_total counter
+hikaricp_connections_timeout_total{pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_usage_seconds Connection usage time
+# TYPE hikaricp_connections_usage_seconds summary
+hikaricp_connections_usage_seconds_count{pool="HikariPool-1"} 4892
+hikaricp_connections_usage_seconds_sum{pool="HikariPool-1"} 89.446
+# HELP hikaricp_connections_usage_seconds_max Connection usage time
+# TYPE hikaricp_connections_usage_seconds_max gauge
+hikaricp_connections_usage_seconds_max{pool="HikariPool-1"} 1.51
+# HELP http_server_requests_active_seconds  
+# TYPE http_server_requests_active_seconds histogram
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="120.0"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="137.438953471"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="160.345445716"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="183.251937961"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="206.158430206"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="229.064922451"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="251.971414696"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="274.877906944"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="366.503875925"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="458.129844906"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="549.755813887"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="641.381782868"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="733.007751849"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="824.63372083"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="916.259689811"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1007.885658792"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1099.511627776"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1466.015503701"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1832.519379626"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2199.023255551"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2565.527131476"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2932.031007401"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="3298.534883326"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="3665.038759251"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="4031.542635176"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="4398.046511104"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="5864.062014805"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="7200.0"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN",le="+Inf"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="120.0"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="137.438953471"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="160.345445716"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="183.251937961"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="206.158430206"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="229.064922451"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="251.971414696"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="274.877906944"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="366.503875925"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="458.129844906"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="549.755813887"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="641.381782868"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="733.007751849"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="824.63372083"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="916.259689811"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1007.885658792"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1099.511627776"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1466.015503701"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="1832.519379626"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2199.023255551"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2565.527131476"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="2932.031007401"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="3298.534883326"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="3665.038759251"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="4031.542635176"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="4398.046511104"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="5864.062014805"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="7200.0"} 0
+http_server_requests_active_seconds_bucket{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN",le="+Inf"} 0
+# HELP http_server_requests_active_seconds_gcount  
+# TYPE http_server_requests_active_seconds_gcount gauge
+http_server_requests_active_seconds_gcount{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0
+http_server_requests_active_seconds_gcount{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0
+# HELP http_server_requests_active_seconds_gsum  
+# TYPE http_server_requests_active_seconds_gsum gauge
+http_server_requests_active_seconds_gsum{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0.0
+http_server_requests_active_seconds_gsum{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0.0
+# HELP http_server_requests_active_seconds_max  
+# TYPE http_server_requests_active_seconds_max gauge
+http_server_requests_active_seconds_max{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0.0
+http_server_requests_active_seconds_max{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0.0
+# HELP http_server_requests_seconds  
+# TYPE http_server_requests_seconds histogram
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.001"} 12594
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.001048576"} 12773
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.001398101"} 13491
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.001747626"} 13902
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.002097151"} 14038
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.002446676"} 14092
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.002796201"} 14137
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.003145726"} 14186
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.003495251"} 14275
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.003844776"} 14368
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.004194304"} 14440
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.005592405"} 14556
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.006990506"} 14606
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.008388607"} 14634
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.009786708"} 14665
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.011184809"} 14683
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.01258291"} 14695
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.013981011"} 14712
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.015379112"} 14720
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.016777216"} 14729
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.022369621"} 14755
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.027962026"} 14771
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.033554431"} 14779
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.039146836"} 14783
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.044739241"} 14789
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.050331646"} 14790
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.055924051"} 14794
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.061516456"} 14794
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.067108864"} 14796
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.089478485"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.111848106"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.134217727"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.156587348"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.178956969"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.20132659"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.223696211"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.246065832"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.268435456"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.357913941"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.447392426"} 14799
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.536870911"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.626349396"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.715827881"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.805306366"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.894784851"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="0.984263336"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="1.073741824"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="1.431655765"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="1.789569706"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="2.147483647"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="2.505397588"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="2.863311529"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="3.22122547"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="3.579139411"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="3.937053352"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="4.294967296"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="5.726623061"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="7.158278826"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="8.589934591"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="10.021590356"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="11.453246121"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="12.884901886"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="14.316557651"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="15.748213416"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="17.179869184"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="22.906492245"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="28.633115306"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="30.0"} 14800
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**",le="+Inf"} 14800
+http_server_requests_seconds_count{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**"} 14800
+http_server_requests_seconds_sum{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**"} 14.502781398
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.001"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.001048576"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.001398101"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.001747626"} 1
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.002097151"} 50
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.002446676"} 129
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.002796201"} 143
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.003145726"} 148
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.003495251"} 158
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.003844776"} 168
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.004194304"} 174
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.005592405"} 195
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.006990506"} 227
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.008388607"} 259
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.009786708"} 286
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.011184809"} 308
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.01258291"} 328
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.013981011"} 332
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.015379112"} 338
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.016777216"} 341
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.022369621"} 349
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.027962026"} 351
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.033554431"} 352
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.039146836"} 352
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.044739241"} 355
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.050331646"} 355
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.055924051"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.061516456"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.067108864"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.089478485"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.111848106"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.134217727"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.156587348"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.178956969"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.20132659"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.223696211"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.246065832"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.268435456"} 356
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.357913941"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.447392426"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.536870911"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.626349396"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.715827881"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.805306366"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.894784851"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="0.984263336"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="1.073741824"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="1.431655765"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="1.789569706"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="2.147483647"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="2.505397588"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="2.863311529"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="3.22122547"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="3.579139411"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="3.937053352"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="4.294967296"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="5.726623061"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="7.158278826"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="8.589934591"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="10.021590356"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="11.453246121"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="12.884901886"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="14.316557651"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="15.748213416"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="17.179869184"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="22.906492245"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="28.633115306"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="30.0"} 357
+http_server_requests_seconds_bucket{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login",le="+Inf"} 357
+http_server_requests_seconds_count{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login"} 357
+http_server_requests_seconds_sum{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login"} 2.564148
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.001"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.001048576"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.001398101"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.001747626"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.002097151"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.002446676"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.002796201"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.003145726"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.003495251"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.003844776"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.004194304"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.005592405"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.006990506"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.008388607"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.009786708"} 0
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.011184809"} 5
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.01258291"} 137
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.013981011"} 272
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.015379112"} 475
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.016777216"} 638
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.022369621"} 988
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.027962026"} 1143
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.033554431"} 1248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.039146836"} 1345
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.044739241"} 1456
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.050331646"} 1562
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.055924051"} 1637
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.061516456"} 1708
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.067108864"} 1775
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.089478485"} 1962
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.111848106"} 2062
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.134217727"} 2106
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.156587348"} 2135
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.178956969"} 2153
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.20132659"} 2174
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.223696211"} 2194
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.246065832"} 2201
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.268435456"} 2204
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.357913941"} 2217
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.447392426"} 2233
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.536870911"} 2244
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.626349396"} 2245
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.715827881"} 2245
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.805306366"} 2245
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.894784851"} 2245
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="0.984263336"} 2245
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="1.073741824"} 2245
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="1.431655765"} 2247
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="1.789569706"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="2.147483647"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="2.505397588"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="2.863311529"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="3.22122547"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="3.579139411"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="3.937053352"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="4.294967296"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="5.726623061"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="7.158278826"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="8.589934591"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="10.021590356"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="11.453246121"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="12.884901886"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="14.316557651"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="15.748213416"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="17.179869184"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="22.906492245"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="28.633115306"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="30.0"} 2248
+http_server_requests_seconds_bucket{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares",le="+Inf"} 2248
+http_server_requests_seconds_count{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares"} 2248
+http_server_requests_seconds_sum{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares"} 116.759278443
+# HELP http_server_requests_seconds_max  
+# TYPE http_server_requests_seconds_max gauge
+http_server_requests_seconds_max{error="none",exception="none",method="GET",outcome="INFORMATIONAL",status="101",uri="/ws/**"} 0.055535006
+http_server_requests_seconds_max{error="none",exception="none",method="GET",outcome="REDIRECTION",status="302",uri="/api/dev/login"} 0.010081215
+http_server_requests_seconds_max{error="none",exception="none",method="POST",outcome="SUCCESS",status="201",uri="/api/flares"} 1.516385171
+# HELP jdbc_connections_active Current number of active connections that have been allocated from the data source.
+# TYPE jdbc_connections_active gauge
+jdbc_connections_active{name="dataSource"} 0.0
+# HELP jdbc_connections_idle Number of established but idle connections.
+# TYPE jdbc_connections_idle gauge
+jdbc_connections_idle{name="dataSource"} 10.0
+# HELP jdbc_connections_max Maximum number of active connections that can be allocated at the same time.
+# TYPE jdbc_connections_max gauge
+jdbc_connections_max{name="dataSource"} 10.0
+# HELP jdbc_connections_min Minimum number of idle connections in the pool.
+# TYPE jdbc_connections_min gauge
+jdbc_connections_min{name="dataSource"} 10.0
+# HELP jvm_info JVM version info
+# TYPE jvm_info gauge
+jvm_info{runtime="OpenJDK Runtime Environment",vendor="Eclipse Adoptium",version="25.0.5.1+2-LTS"} 1
+# HELP jvm_buffer_count_buffers An estimate of the number of buffers in the pool
+# TYPE jvm_buffer_count_buffers gauge
+jvm_buffer_count_buffers{id="direct"} 2.0
+jvm_buffer_count_buffers{id="mapped"} 0.0
+jvm_buffer_count_buffers{id="mapped - 'non-volatile memory'"} 0.0
+# HELP jvm_buffer_memory_used_bytes An estimate of the memory that the Java virtual machine is using for this buffer pool
+# TYPE jvm_buffer_memory_used_bytes gauge
+jvm_buffer_memory_used_bytes{id="direct"} 10241.0
+jvm_buffer_memory_used_bytes{id="mapped"} 0.0
+jvm_buffer_memory_used_bytes{id="mapped - 'non-volatile memory'"} 0.0
+# HELP jvm_buffer_total_capacity_bytes An estimate of the total capacity of the buffers in this pool
+# TYPE jvm_buffer_total_capacity_bytes gauge
+jvm_buffer_total_capacity_bytes{id="direct"} 10240.0
+jvm_buffer_total_capacity_bytes{id="mapped"} 0.0
+jvm_buffer_total_capacity_bytes{id="mapped - 'non-volatile memory'"} 0.0
+# HELP jvm_classes_loaded_classes The number of classes that are currently loaded in the Java virtual machine
+# TYPE jvm_classes_loaded_classes gauge
+jvm_classes_loaded_classes 26089.0
+# HELP jvm_classes_loaded_count_classes_total The number of classes loaded in the Java virtual machine
+# TYPE jvm_classes_loaded_count_classes_total counter
+jvm_classes_loaded_count_classes_total 26408.0
+# HELP jvm_classes_unloaded_classes_total The number of classes unloaded in the Java virtual machine
+# TYPE jvm_classes_unloaded_classes_total counter
+jvm_classes_unloaded_classes_total 319.0
+# HELP jvm_compilation_time_ms_total The approximate accumulated elapsed time spent in compilation
+# TYPE jvm_compilation_time_ms_total counter
+jvm_compilation_time_ms_total{compiler="HotSpot 64-Bit Tiered Compilers"} 176140.0
+# HELP jvm_gc_live_data_size_bytes Size of long-lived heap memory pool after reclamation
+# TYPE jvm_gc_live_data_size_bytes gauge
+jvm_gc_live_data_size_bytes 4.66696312E8
+# HELP jvm_gc_max_data_size_bytes Max size of long-lived heap memory pool
+# TYPE jvm_gc_max_data_size_bytes gauge
+jvm_gc_max_data_size_bytes 6.99072512E8
+# HELP jvm_gc_memory_allocated_bytes_total Incremented for an increase in the size of the (young) heap memory pool after one GC to before the next
+# TYPE jvm_gc_memory_allocated_bytes_total counter
+jvm_gc_memory_allocated_bytes_total 4.1466475232E10
+# HELP jvm_gc_memory_promoted_bytes_total Count of positive increases in the size of the old generation memory pool before GC to after GC
+# TYPE jvm_gc_memory_promoted_bytes_total counter
+jvm_gc_memory_promoted_bytes_total 1.668446048E9
+# HELP jvm_gc_overhead An approximation of the percent of CPU time used by GC activities over the last lookback period or since monitoring began, whichever is shorter, in the range [0..1]
+# TYPE jvm_gc_overhead gauge
+jvm_gc_overhead 0.16218333333333335
+# HELP jvm_gc_pause_seconds Time spent in GC pause
+# TYPE jvm_gc_pause_seconds summary
+jvm_gc_pause_seconds_count{action="end of major GC",cause="Allocation Failure",gc="MarkSweepCompact"} 32
+jvm_gc_pause_seconds_sum{action="end of major GC",cause="Allocation Failure",gc="MarkSweepCompact"} 44.113
+jvm_gc_pause_seconds_count{action="end of major GC",cause="CodeCache GC Threshold",gc="MarkSweepCompact"} 1
+jvm_gc_pause_seconds_sum{action="end of major GC",cause="CodeCache GC Threshold",gc="MarkSweepCompact"} 0.333
+jvm_gc_pause_seconds_count{action="end of minor GC",cause="Allocation Failure",gc="Copy"} 343
+jvm_gc_pause_seconds_sum{action="end of minor GC",cause="Allocation Failure",gc="Copy"} 8.654
+# HELP jvm_gc_pause_seconds_max Time spent in GC pause
+# TYPE jvm_gc_pause_seconds_max gauge
+jvm_gc_pause_seconds_max{action="end of major GC",cause="Allocation Failure",gc="MarkSweepCompact"} 3.016
+jvm_gc_pause_seconds_max{action="end of major GC",cause="CodeCache GC Threshold",gc="MarkSweepCompact"} 0.0
+jvm_gc_pause_seconds_max{action="end of minor GC",cause="Allocation Failure",gc="Copy"} 0.276
+# HELP jvm_memory_committed_bytes The amount of memory in bytes that is committed for the Java virtual machine to use
+# TYPE jvm_memory_committed_bytes gauge
+jvm_memory_committed_bytes{area="heap",id="Eden Space"} 2.79642112E8
+jvm_memory_committed_bytes{area="heap",id="Survivor Space"} 3.4930688E7
+jvm_memory_committed_bytes{area="heap",id="Tenured Gen"} 6.99072512E8
+jvm_memory_committed_bytes{area="nonheap",id="CodeHeap 'non-nmethods'"} 2555904.0
+jvm_memory_committed_bytes{area="nonheap",id="CodeHeap 'non-profiled nmethods'"} 1.1862016E7
+jvm_memory_committed_bytes{area="nonheap",id="CodeHeap 'profiled nmethods'"} 3.4668544E7
+jvm_memory_committed_bytes{area="nonheap",id="Compressed Class Space"} 1.998848E7
+jvm_memory_committed_bytes{area="nonheap",id="Metaspace"} 1.41623296E8
+# HELP jvm_memory_max_bytes The maximum amount of memory in bytes that can be used for memory management
+# TYPE jvm_memory_max_bytes gauge
+jvm_memory_max_bytes{area="heap",id="Eden Space"} 2.79642112E8
+jvm_memory_max_bytes{area="heap",id="Survivor Space"} 3.4930688E7
+jvm_memory_max_bytes{area="heap",id="Tenured Gen"} 6.99072512E8
+jvm_memory_max_bytes{area="nonheap",id="CodeHeap 'non-nmethods'"} 5828608.0
+jvm_memory_max_bytes{area="nonheap",id="CodeHeap 'non-profiled nmethods'"} 1.22916864E8
+jvm_memory_max_bytes{area="nonheap",id="CodeHeap 'profiled nmethods'"} 1.22916864E8
+jvm_memory_max_bytes{area="nonheap",id="Compressed Class Space"} 1.073741824E9
+jvm_memory_max_bytes{area="nonheap",id="Metaspace"} -1.0
+# HELP jvm_memory_usage_after_gc The percentage of long-lived heap pool used after the last GC event, in the range [0..1]
+# TYPE jvm_memory_usage_after_gc gauge
+jvm_memory_usage_after_gc{area="heap",pool="long-lived"} 0.6675935671749027
+# HELP jvm_memory_used_bytes The amount of used memory
+# TYPE jvm_memory_used_bytes gauge
+jvm_memory_used_bytes{area="heap",id="Eden Space"} 1350584.0
+jvm_memory_used_bytes{area="heap",id="Survivor Space"} 0.0
+jvm_memory_used_bytes{area="heap",id="Tenured Gen"} 4.66696312E8
+jvm_memory_used_bytes{area="nonheap",id="CodeHeap 'non-nmethods'"} 1713408.0
+jvm_memory_used_bytes{area="nonheap",id="CodeHeap 'non-profiled nmethods'"} 5859456.0
+jvm_memory_used_bytes{area="nonheap",id="CodeHeap 'profiled nmethods'"} 8173952.0
+jvm_memory_used_bytes{area="nonheap",id="Compressed Class Space"} 1.9251656E7
+jvm_memory_used_bytes{area="nonheap",id="Metaspace"} 1.3980616E8
+# HELP jvm_threads_daemon_threads The current number of live daemon threads
+# TYPE jvm_threads_daemon_threads gauge
+jvm_threads_daemon_threads 225.0
+# HELP jvm_threads_live_threads The current number of live threads including both daemon and non-daemon threads
+# TYPE jvm_threads_live_threads gauge
+jvm_threads_live_threads 245.0
+# HELP jvm_threads_peak_threads The peak live thread count since the Java virtual machine started or peak was reset
+# TYPE jvm_threads_peak_threads gauge
+jvm_threads_peak_threads 246.0
+# HELP jvm_threads_started_threads_total The total number of application threads started in the JVM
+# TYPE jvm_threads_started_threads_total counter
+jvm_threads_started_threads_total 2533.0
+# HELP jvm_threads_states_threads The current number of threads
+# TYPE jvm_threads_states_threads gauge
+jvm_threads_states_threads{state="blocked"} 3.0
+jvm_threads_states_threads{state="new"} 0.0
+jvm_threads_states_threads{state="runnable"} 31.0
+jvm_threads_states_threads{state="terminated"} 0.0
+jvm_threads_states_threads{state="timed-waiting"} 198.0
+jvm_threads_states_threads{state="waiting"} 13.0
+# HELP lettuce_active_seconds  
+# TYPE lettuce_active_seconds summary
+lettuce_active_seconds_count{db_operation="CLIENT",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0
+lettuce_active_seconds_sum{db_operation="CLIENT",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_count{db_operation="HELLO",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0
+lettuce_active_seconds_sum{db_operation="HELLO",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_count{db_operation="INFO",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0
+lettuce_active_seconds_sum{db_operation="INFO",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_count{db_operation="PSUBSCRIBE",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0
+lettuce_active_seconds_sum{db_operation="PSUBSCRIBE",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_count{db_operation="PUBLISH",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0
+lettuce_active_seconds_sum{db_operation="PUBLISH",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_count{db_operation="SET",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0
+lettuce_active_seconds_sum{db_operation="SET",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_count{db_operation="SUBSCRIBE",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0
+lettuce_active_seconds_sum{db_operation="SUBSCRIBE",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+# HELP lettuce_active_seconds_max  
+# TYPE lettuce_active_seconds_max gauge
+lettuce_active_seconds_max{db_operation="CLIENT",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_max{db_operation="HELLO",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_max{db_operation="INFO",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_max{db_operation="PSUBSCRIBE",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_max{db_operation="PUBLISH",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_max{db_operation="SET",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_active_seconds_max{db_operation="SUBSCRIBE",db_system="redis",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+# HELP lettuce_seconds  
+# TYPE lettuce_seconds summary
+lettuce_seconds_count{db_operation="CLIENT",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 6
+lettuce_seconds_sum{db_operation="CLIENT",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.046439802
+lettuce_seconds_count{db_operation="HELLO",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 3
+lettuce_seconds_sum{db_operation="HELLO",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.06917434
+lettuce_seconds_count{db_operation="INFO",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 1
+lettuce_seconds_sum{db_operation="INFO",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.001352212
+lettuce_seconds_count{db_operation="PSUBSCRIBE",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 1
+lettuce_seconds_sum{db_operation="PSUBSCRIBE",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.007540358
+lettuce_seconds_count{db_operation="PUBLISH",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 2248
+lettuce_seconds_sum{db_operation="PUBLISH",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 2.004793987
+lettuce_seconds_count{db_operation="SET",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 357
+lettuce_seconds_sum{db_operation="SET",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.256538123
+lettuce_seconds_count{db_operation="SUBSCRIBE",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 1
+lettuce_seconds_sum{db_operation="SUBSCRIBE",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 9.49223E-4
+# HELP lettuce_seconds_max  
+# TYPE lettuce_seconds_max gauge
+lettuce_seconds_max{db_operation="CLIENT",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_seconds_max{db_operation="HELLO",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_seconds_max{db_operation="INFO",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_seconds_max{db_operation="PSUBSCRIBE",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+lettuce_seconds_max{db_operation="PUBLISH",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.024266781
+lettuce_seconds_max{db_operation="SET",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.001067055
+lettuce_seconds_max{db_operation="SUBSCRIBE",db_system="redis",error="none",net_sock_peer_addr="redis",net_sock_peer_port="6379",net_transport="IP.TCP"} 0.0
+# HELP logback_events_total Number of log events that were enabled by the effective log level
+# TYPE logback_events_total counter
+logback_events_total{level="debug"} 0.0
+logback_events_total{level="error"} 0.0
+logback_events_total{level="info"} 2266.0
+logback_events_total{level="trace"} 0.0
+logback_events_total{level="warn"} 0.0
+# HELP process_cpu_time_ns_total The "cpu time" used by the Java Virtual Machine process
+# TYPE process_cpu_time_ns_total counter
+process_cpu_time_ns_total 4.5483E11
+# HELP process_cpu_usage The "recent cpu usage" for the Java Virtual Machine process
+# TYPE process_cpu_usage gauge
+process_cpu_usage 0.2777777777777778
+# HELP process_files_max_files The maximum file descriptor count
+# TYPE process_files_max_files gauge
+process_files_max_files 524288.0
+# HELP process_files_open_files The open file descriptor count
+# TYPE process_files_open_files gauge
+process_files_open_files 90.0
+# HELP process_start_time_seconds Start time of the process since unix epoch.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.797178369466E9
+# HELP process_uptime_seconds The uptime of the Java virtual machine
+# TYPE process_uptime_seconds gauge
+process_uptime_seconds 774.34
+# HELP spring_data_repository_invocations_seconds Duration of repository invocations
+# TYPE spring_data_repository_invocations_seconds summary
+spring_data_repository_invocations_seconds_count{exception="None",method="countByAuthorAndCreatedAtAfter",repository="FlareRepository",state="SUCCESS"} 2248
+spring_data_repository_invocations_seconds_sum{exception="None",method="countByAuthorAndCreatedAtAfter",repository="FlareRepository",state="SUCCESS"} 5.578623037
+spring_data_repository_invocations_seconds_count{exception="None",method="findAll",repository="RegionSubscriptionRepository",state="SUCCESS"} 2248
+spring_data_repository_invocations_seconds_sum{exception="None",method="findAll",repository="RegionSubscriptionRepository",state="SUCCESS"} 13.966160259
+spring_data_repository_invocations_seconds_count{exception="None",method="findById",repository="FlareRepository",state="SUCCESS"} 2248
+spring_data_repository_invocations_seconds_sum{exception="None",method="findById",repository="FlareRepository",state="SUCCESS"} 0.519857474
+spring_data_repository_invocations_seconds_count{exception="None",method="findById",repository="UserRepository",state="SUCCESS"} 2248
+spring_data_repository_invocations_seconds_sum{exception="None",method="findById",repository="UserRepository",state="SUCCESS"} 3.508340114
+spring_data_repository_invocations_seconds_count{exception="None",method="findByIdForUpdate",repository="UserRepository",state="SUCCESS"} 2248
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByIdForUpdate",repository="UserRepository",state="SUCCESS"} 5.939562868
+spring_data_repository_invocations_seconds_count{exception="None",method="findByProviderAndProviderId",repository="UserRepository",state="SUCCESS"} 357
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByProviderAndProviderId",repository="UserRepository",state="SUCCESS"} 0.528704001
+spring_data_repository_invocations_seconds_count{exception="None",method="findDueForExpiration",repository="FlareRepository",state="SUCCESS"} 25
+spring_data_repository_invocations_seconds_sum{exception="None",method="findDueForExpiration",repository="FlareRepository",state="SUCCESS"} 0.399394769
+spring_data_repository_invocations_seconds_count{exception="None",method="findIdsDueForSettlement",repository="FlareRepository",state="SUCCESS"} 12
+spring_data_repository_invocations_seconds_sum{exception="None",method="findIdsDueForSettlement",repository="FlareRepository",state="SUCCESS"} 0.073393802
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="FlareRepository",state="SUCCESS"} 2248
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="FlareRepository",state="SUCCESS"} 11.369534046
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="UserRepository",state="SUCCESS"} 51
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="UserRepository",state="SUCCESS"} 0.13820184
+# HELP spring_data_repository_invocations_seconds_max Duration of repository invocations
+# TYPE spring_data_repository_invocations_seconds_max gauge
+spring_data_repository_invocations_seconds_max{exception="None",method="countByAuthorAndCreatedAtAfter",repository="FlareRepository",state="SUCCESS"} 0.049174683
+spring_data_repository_invocations_seconds_max{exception="None",method="findAll",repository="RegionSubscriptionRepository",state="SUCCESS"} 0.035295326
+spring_data_repository_invocations_seconds_max{exception="None",method="findById",repository="FlareRepository",state="SUCCESS"} 0.023810447
+spring_data_repository_invocations_seconds_max{exception="None",method="findById",repository="UserRepository",state="SUCCESS"} 0.055570383
+spring_data_repository_invocations_seconds_max{exception="None",method="findByIdForUpdate",repository="UserRepository",state="SUCCESS"} 0.097804268
+spring_data_repository_invocations_seconds_max{exception="None",method="findByProviderAndProviderId",repository="UserRepository",state="SUCCESS"} 7.62624E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="findDueForExpiration",repository="FlareRepository",state="SUCCESS"} 0.066163585
+spring_data_repository_invocations_seconds_max{exception="None",method="findIdsDueForSettlement",repository="FlareRepository",state="SUCCESS"} 0.005545658
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="FlareRepository",state="SUCCESS"} 1.440313624
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="UserRepository",state="SUCCESS"} 0.0
+# HELP spring_security_authorizations_active_seconds  
+# TYPE spring_security_authorizations_active_seconds summary
+spring_security_authorizations_active_seconds_count{spring_security_authentication_type="n/a",spring_security_authorization_decision="unknown",spring_security_object="request"} 0
+spring_security_authorizations_active_seconds_sum{spring_security_authentication_type="n/a",spring_security_authorization_decision="unknown",spring_security_object="request"} 0.0
+# HELP spring_security_authorizations_active_seconds_max  
+# TYPE spring_security_authorizations_active_seconds_max gauge
+spring_security_authorizations_active_seconds_max{spring_security_authentication_type="n/a",spring_security_authorization_decision="unknown",spring_security_object="request"} 0.0
+# HELP spring_security_authorizations_seconds  
+# TYPE spring_security_authorizations_seconds summary
+spring_security_authorizations_seconds_count{error="none",spring_security_authentication_type="UsernamePasswordAuthenticationToken",spring_security_authorization_decision="true",spring_security_object="request"} 2248
+spring_security_authorizations_seconds_sum{error="none",spring_security_authentication_type="UsernamePasswordAuthenticationToken",spring_security_authorization_decision="true",spring_security_object="request"} 0.142763895
+spring_security_authorizations_seconds_count{error="none",spring_security_authentication_type="n/a",spring_security_authorization_decision="true",spring_security_object="request"} 15322
+spring_security_authorizations_seconds_sum{error="none",spring_security_authentication_type="n/a",spring_security_authorization_decision="true",spring_security_object="request"} 0.329887374
+# HELP spring_security_authorizations_seconds_max  
+# TYPE spring_security_authorizations_seconds_max gauge
+spring_security_authorizations_seconds_max{error="none",spring_security_authentication_type="UsernamePasswordAuthenticationToken",spring_security_authorization_decision="true",spring_security_object="request"} 3.4274E-4
+spring_security_authorizations_seconds_max{error="none",spring_security_authentication_type="n/a",spring_security_authorization_decision="true",spring_security_object="request"} 0.031553366
+# HELP spring_security_filterchains_JwtAuthenticationFilter_after_total  
+# TYPE spring_security_filterchains_JwtAuthenticationFilter_after_total counter
+spring_security_filterchains_JwtAuthenticationFilter_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17211.0
+# HELP spring_security_filterchains_JwtAuthenticationFilter_before_total  
+# TYPE spring_security_filterchains_JwtAuthenticationFilter_before_total counter
+spring_security_filterchains_JwtAuthenticationFilter_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17213.0
+# HELP spring_security_filterchains_access_exceptions_after_total  
+# TYPE spring_security_filterchains_access_exceptions_after_total counter
+spring_security_filterchains_access_exceptions_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_access_exceptions_before_total  
+# TYPE spring_security_filterchains_access_exceptions_before_total counter
+spring_security_filterchains_access_exceptions_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_active_seconds  
+# TYPE spring_security_filterchains_active_seconds summary
+spring_security_filterchains_active_seconds_count{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 0
+spring_security_filterchains_active_seconds_sum{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 0.0
+spring_security_filterchains_active_seconds_count{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 0
+spring_security_filterchains_active_seconds_sum{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 0.0
+# HELP spring_security_filterchains_active_seconds_max  
+# TYPE spring_security_filterchains_active_seconds_max gauge
+spring_security_filterchains_active_seconds_max{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 0.0
+spring_security_filterchains_active_seconds_max{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 0.0
+# HELP spring_security_filterchains_authentication_anonymous_after_total  
+# TYPE spring_security_filterchains_authentication_anonymous_after_total counter
+spring_security_filterchains_authentication_anonymous_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_authentication_anonymous_before_total  
+# TYPE spring_security_filterchains_authentication_anonymous_before_total counter
+spring_security_filterchains_authentication_anonymous_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_authorization_after_total  
+# TYPE spring_security_filterchains_authorization_after_total counter
+spring_security_filterchains_authorization_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_authorization_before_total  
+# TYPE spring_security_filterchains_authorization_before_total counter
+spring_security_filterchains_authorization_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_context_async_after_total  
+# TYPE spring_security_filterchains_context_async_after_total counter
+spring_security_filterchains_context_async_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_context_async_before_total  
+# TYPE spring_security_filterchains_context_async_before_total counter
+spring_security_filterchains_context_async_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_context_holder_after_total  
+# TYPE spring_security_filterchains_context_holder_after_total counter
+spring_security_filterchains_context_holder_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_context_holder_before_total  
+# TYPE spring_security_filterchains_context_holder_before_total counter
+spring_security_filterchains_context_holder_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_context_servlet_after_total  
+# TYPE spring_security_filterchains_context_servlet_after_total counter
+spring_security_filterchains_context_servlet_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_context_servlet_before_total  
+# TYPE spring_security_filterchains_context_servlet_before_total counter
+spring_security_filterchains_context_servlet_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_cors_after_total  
+# TYPE spring_security_filterchains_cors_after_total counter
+spring_security_filterchains_cors_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_cors_before_total  
+# TYPE spring_security_filterchains_cors_before_total counter
+spring_security_filterchains_cors_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_header_after_total  
+# TYPE spring_security_filterchains_header_after_total counter
+spring_security_filterchains_header_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_header_before_total  
+# TYPE spring_security_filterchains_header_before_total counter
+spring_security_filterchains_header_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_logout_after_total  
+# TYPE spring_security_filterchains_logout_after_total counter
+spring_security_filterchains_logout_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_logout_before_total  
+# TYPE spring_security_filterchains_logout_before_total counter
+spring_security_filterchains_logout_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_oauth2_authentication_after_total  
+# TYPE spring_security_filterchains_oauth2_authentication_after_total counter
+spring_security_filterchains_oauth2_authentication_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17211.0
+# HELP spring_security_filterchains_oauth2_authentication_before_total  
+# TYPE spring_security_filterchains_oauth2_authentication_before_total counter
+spring_security_filterchains_oauth2_authentication_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17213.0
+# HELP spring_security_filterchains_oauth2_authnrequest_after_total  
+# TYPE spring_security_filterchains_oauth2_authnrequest_after_total counter
+spring_security_filterchains_oauth2_authnrequest_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17211.0
+# HELP spring_security_filterchains_oauth2_authnrequest_before_total  
+# TYPE spring_security_filterchains_oauth2_authnrequest_before_total counter
+spring_security_filterchains_oauth2_authnrequest_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17213.0
+# HELP spring_security_filterchains_requestcache_after_total  
+# TYPE spring_security_filterchains_requestcache_after_total counter
+spring_security_filterchains_requestcache_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_requestcache_before_total  
+# TYPE spring_security_filterchains_requestcache_before_total counter
+spring_security_filterchains_requestcache_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_seconds  
+# TYPE spring_security_filterchains_seconds summary
+spring_security_filterchains_seconds_count{error="none",spring_security_filterchain_position="12",spring_security_filterchain_size="12",spring_security_reached_filter_name="AuthorizationFilter",spring_security_reached_filter_section="before"} 357
+spring_security_filterchains_seconds_sum{error="none",spring_security_filterchain_position="12",spring_security_filterchain_size="12",spring_security_reached_filter_name="AuthorizationFilter",spring_security_reached_filter_section="before"} 0.113807823
+spring_security_filterchains_seconds_count{error="none",spring_security_filterchain_position="12",spring_security_filterchain_size="12",spring_security_reached_filter_name="DisableEncodeUrlFilter",spring_security_reached_filter_section="after"} 357
+spring_security_filterchains_seconds_sum{error="none",spring_security_filterchain_position="12",spring_security_filterchain_size="12",spring_security_reached_filter_name="DisableEncodeUrlFilter",spring_security_reached_filter_section="after"} 0.025706453
+spring_security_filterchains_seconds_count{error="none",spring_security_filterchain_position="15",spring_security_filterchain_size="15",spring_security_reached_filter_name="AuthorizationFilter",spring_security_reached_filter_section="before"} 17213
+spring_security_filterchains_seconds_sum{error="none",spring_security_filterchain_position="15",spring_security_filterchain_size="15",spring_security_reached_filter_name="AuthorizationFilter",spring_security_reached_filter_section="before"} 19.784518506
+spring_security_filterchains_seconds_count{error="none",spring_security_filterchain_position="15",spring_security_filterchain_size="15",spring_security_reached_filter_name="DisableEncodeUrlFilter",spring_security_reached_filter_section="after"} 17211
+spring_security_filterchains_seconds_sum{error="none",spring_security_filterchain_position="15",spring_security_filterchain_size="15",spring_security_reached_filter_name="DisableEncodeUrlFilter",spring_security_reached_filter_section="after"} 2.729490245
+# HELP spring_security_filterchains_seconds_max  
+# TYPE spring_security_filterchains_seconds_max gauge
+spring_security_filterchains_seconds_max{error="none",spring_security_filterchain_position="12",spring_security_filterchain_size="12",spring_security_reached_filter_name="AuthorizationFilter",spring_security_reached_filter_section="before"} 1.0549E-4
+spring_security_filterchains_seconds_max{error="none",spring_security_filterchain_position="12",spring_security_filterchain_size="12",spring_security_reached_filter_name="DisableEncodeUrlFilter",spring_security_reached_filter_section="after"} 5.7533E-5
+spring_security_filterchains_seconds_max{error="none",spring_security_filterchain_position="15",spring_security_filterchain_size="15",spring_security_reached_filter_name="AuthorizationFilter",spring_security_reached_filter_section="before"} 0.448600994
+spring_security_filterchains_seconds_max{error="none",spring_security_filterchain_position="15",spring_security_filterchain_size="15",spring_security_reached_filter_name="DisableEncodeUrlFilter",spring_security_reached_filter_section="after"} 0.021532559
+# HELP spring_security_filterchains_session_management_after_total  
+# TYPE spring_security_filterchains_session_management_after_total counter
+spring_security_filterchains_session_management_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_session_management_before_total  
+# TYPE spring_security_filterchains_session_management_before_total counter
+spring_security_filterchains_session_management_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_filterchains_session_urlencoding_after_total  
+# TYPE spring_security_filterchains_session_urlencoding_after_total counter
+spring_security_filterchains_session_urlencoding_after_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="after"} 17568.0
+# HELP spring_security_filterchains_session_urlencoding_before_total  
+# TYPE spring_security_filterchains_session_urlencoding_before_total counter
+spring_security_filterchains_session_urlencoding_before_total{spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none",spring_security_reached_filter_section="before"} 17570.0
+# HELP spring_security_http_secured_requests_active_seconds  
+# TYPE spring_security_http_secured_requests_active_seconds summary
+spring_security_http_secured_requests_active_seconds_count 2
+spring_security_http_secured_requests_active_seconds_sum 0.038366037
+# HELP spring_security_http_secured_requests_active_seconds_max  
+# TYPE spring_security_http_secured_requests_active_seconds_max gauge
+spring_security_http_secured_requests_active_seconds_max 0.019870373
+# HELP spring_security_http_secured_requests_seconds  
+# TYPE spring_security_http_secured_requests_seconds summary
+spring_security_http_secured_requests_seconds_count{error="none"} 17568
+spring_security_http_secured_requests_seconds_sum{error="none"} 116.92267255
+# HELP spring_security_http_secured_requests_seconds_max  
+# TYPE spring_security_http_secured_requests_seconds_max gauge
+spring_security_http_secured_requests_seconds_max{error="none"} 2.434967542
+# HELP system_cpu_count The number of processors available to the Java virtual machine
+# TYPE system_cpu_count gauge
+system_cpu_count 2.0
+# HELP system_cpu_usage The "recent cpu usage" of the system the application is running in
+# TYPE system_cpu_usage gauge
+system_cpu_usage 0.37279335410176534
+# HELP system_load_average_1m The sum of the number of runnable entities queued to available processors and the number of runnable entities running on the available processors averaged over a period of time
+# TYPE system_load_average_1m gauge
+system_load_average_1m 4.3564453125
+# HELP tasks_scheduled_execution_active_seconds  
+# TYPE tasks_scheduled_execution_active_seconds summary
+tasks_scheduled_execution_active_seconds_count{code_function="expireDueFlares",code_namespace="com.earth.scheduler.FlareExpirationScheduler",exception="none",outcome="UNKNOWN"} 0
+tasks_scheduled_execution_active_seconds_sum{code_function="expireDueFlares",code_namespace="com.earth.scheduler.FlareExpirationScheduler",exception="none",outcome="UNKNOWN"} 0.0
+tasks_scheduled_execution_active_seconds_count{code_function="settleDue",code_namespace="com.earth.scheduler.ExpSettlementScheduler",exception="none",outcome="UNKNOWN"} 0
+tasks_scheduled_execution_active_seconds_sum{code_function="settleDue",code_namespace="com.earth.scheduler.ExpSettlementScheduler",exception="none",outcome="UNKNOWN"} 0.0
+# HELP tasks_scheduled_execution_active_seconds_max  
+# TYPE tasks_scheduled_execution_active_seconds_max gauge
+tasks_scheduled_execution_active_seconds_max{code_function="expireDueFlares",code_namespace="com.earth.scheduler.FlareExpirationScheduler",exception="none",outcome="UNKNOWN"} 0.0
+tasks_scheduled_execution_active_seconds_max{code_function="settleDue",code_namespace="com.earth.scheduler.ExpSettlementScheduler",exception="none",outcome="UNKNOWN"} 0.0
+# HELP tasks_scheduled_execution_seconds  
+# TYPE tasks_scheduled_execution_seconds summary
+tasks_scheduled_execution_seconds_count{code_function="expireDueFlares",code_namespace="com.earth.scheduler.FlareExpirationScheduler",error="none",exception="none",outcome="SUCCESS"} 25
+tasks_scheduled_execution_seconds_sum{code_function="expireDueFlares",code_namespace="com.earth.scheduler.FlareExpirationScheduler",error="none",exception="none",outcome="SUCCESS"} 0.601727609
+tasks_scheduled_execution_seconds_count{code_function="settleDue",code_namespace="com.earth.scheduler.ExpSettlementScheduler",error="none",exception="none",outcome="SUCCESS"} 12
+tasks_scheduled_execution_seconds_sum{code_function="settleDue",code_namespace="com.earth.scheduler.ExpSettlementScheduler",error="none",exception="none",outcome="SUCCESS"} 0.096502528
+# HELP tasks_scheduled_execution_seconds_max  
+# TYPE tasks_scheduled_execution_seconds_max gauge
+tasks_scheduled_execution_seconds_max{code_function="expireDueFlares",code_namespace="com.earth.scheduler.FlareExpirationScheduler",error="none",exception="none",outcome="SUCCESS"} 0.177764989
+tasks_scheduled_execution_seconds_max{code_function="settleDue",code_namespace="com.earth.scheduler.ExpSettlementScheduler",error="none",exception="none",outcome="SUCCESS"} 0.008201113
+# HELP tomcat_sessions_active_current_sessions  
+# TYPE tomcat_sessions_active_current_sessions gauge
+tomcat_sessions_active_current_sessions 0.0
+# HELP tomcat_sessions_active_max_sessions  
+# TYPE tomcat_sessions_active_max_sessions gauge
+tomcat_sessions_active_max_sessions 0.0
+# HELP tomcat_sessions_alive_max_seconds  
+# TYPE tomcat_sessions_alive_max_seconds gauge
+tomcat_sessions_alive_max_seconds 0.0
+# HELP tomcat_sessions_created_sessions_total  
+# TYPE tomcat_sessions_created_sessions_total counter
+tomcat_sessions_created_sessions_total 0.0
+# HELP tomcat_sessions_expired_sessions_total  
+# TYPE tomcat_sessions_expired_sessions_total counter
+tomcat_sessions_expired_sessions_total 0.0
+# HELP tomcat_sessions_rejected_sessions_total  
+# TYPE tomcat_sessions_rejected_sessions_total counter
+tomcat_sessions_rejected_sessions_total 0.0

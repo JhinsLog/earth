@@ -1,0 +1,398 @@
+{
+  "uid": "perf-overview",
+  "title": "성능 테스트 개요",
+  "description": "성능 테스트 전체. 종류 설명, 회차 목록, 테스트별 화면으로 가는 길.",
+  "tags": [
+    "perf"
+  ],
+  "editable": false,
+  "schemaVersion": 41,
+  "refresh": "5s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "templating": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "성능 테스트",
+      "type": "dashboards",
+      "tags": [
+        "perf"
+      ],
+      "asDropdown": true
+    }
+  ],
+  "panels": [
+    {
+      "type": "text",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 16,
+        "h": 11
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "\n### 성능 테스트\n\n운영과 같은 백엔드 이미지를 **격리된 스택**(별도 DB·Redis, 메모리 1.5GB, CPU 0·1번 코어)으로 띄우고, 부하 발생기(k6)는 2·3번 코어에서 돈다.\n실행은 서버에서 `perf/run.sh`, 방법과 결과 기록은 저장소의 `perf/README.md`.\n\n| 종류 | 무엇을 보나 | 예 |\n| --- | --- | --- |\n| **부하** load | 예상 사용량에서 목표(p95)를 지키는가 | 동시 접속 1000명 · 초당 5건 |\n| **스트레스** stress | 예상을 넘으면 어떻게 무너지는가 | 동시 접속 4000명 · 초당 20건 |\n| **한계점** breakpoint | 어디까지 버티는가(단계적으로 올림) | 동시 접속 500→4000명 |\n| **지속** soak | 몇 시간 유지하면 새는 것이 있는가 | 1000명 · 2시간 |\n| **급증** spike | 순간 몰림을 견디는가 | 0→3000명 즉시 |\n\n테스트별 화면은 위의 **성능 테스트** 메뉴(또는 아래 목록). 서버 내부는 **Earth 백엔드**(운영 화면과 같은 구성).\n"
+      }
+    },
+    {
+      "type": "text",
+      "title": "테스트별 화면",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 7
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "- [실시간 전파 (플레어 → 동시 접속자)](/d/perf-fanout)\n- [플레어 등록 (데이터 양에 따른 응답 시간)](/d/perf-create)\n- [Earth 백엔드 (서버 상세)](/d/earth-backend)\n"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "지금 도는 부하 발생기(VU)",
+      "description": "0이 아니면 측정 중이다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 7,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(k6_vus) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "측정 대상 백엔드",
+      "description": "1이면 떠 있다. run.sh down 뒤에는 0이 정상이다.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 7,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max(up{job=\"earth-backend\"}) or vector(0)",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "table",
+      "title": "회차 목록 (화면의 시간 범위 안 · 최근 회차가 위)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "description": "전파 지연: 플레어 등록 요청부터 다른 접속자 화면에 도착하기까지(p95). 전달률: 받아야 할 메시지 중 실제로 받은 비율. 등록 응답: 플레어 등록 API 응답 시간(p95).",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max by (run, test, kind, users, rate, region_subs) (max_over_time(k6_vus{run!=\"\"}[$__range]))",
+          "legendFormat": "",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (run) (increase(k6_fanout_latency_seconds{run!=\"\"}[$__range])))",
+          "legendFormat": "",
+          "refId": "B",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (run) (max_over_time(k6_flares_received_total{run!=\"\"}[$__range])) / (sum by (run) (max_over_time(k6_flares_sent_total{run!=\"\"}[$__range])) * sum by (run) (max_over_time(k6_stomp_connected_total{run!=\"\"}[$__range])))",
+          "legendFormat": "",
+          "refId": "C",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (run) (increase(k6_http_req_duration_seconds{run!=\"\",name=\"create\"}[$__range])))",
+          "legendFormat": "",
+          "refId": "D",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value #A": true
+            },
+            "indexByName": {
+              "run": 0,
+              "test": 1,
+              "kind": 2,
+              "users": 3,
+              "rate": 4,
+              "region_subs": 5,
+              "Value #B": 6,
+              "Value #C": 7,
+              "Value #D": 8
+            },
+            "renameByName": {
+              "run": "회차",
+              "test": "테스트",
+              "kind": "종류",
+              "users": "동시 접속자",
+              "rate": "초당 등록",
+              "region_subs": "지역 구독",
+              "Value #B": "전파 지연 p95",
+              "Value #C": "전달률",
+              "Value #D": "등록 응답 p95"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "회차",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "회차"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 330
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "전파 지연 p95|등록 응답 p95"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.5
+                    },
+                    {
+                      "color": "red",
+                      "value": 2
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전달률"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.99
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.999
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

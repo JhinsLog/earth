@@ -1,0 +1,4 @@
+.jwt-secret
+.grafana-admin-password
+# k6 요약(JSON)의 setup_data에 측정용 로그인 토큰이 들어 있다. 같은 수치는 .txt에 남는다.
+results/**/*.json

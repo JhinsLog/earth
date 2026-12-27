@@ -1,0 +1,122 @@
+# 성능 테스트 전용 스택. 운영 스택(/srv/earth)과 프로젝트 이름·네트워크·볼륨이 모두 따로다.
+# 운영 DB·Redis를 건드리지 않고, 운영과 같은 이미지를 운영과 같은 메모리 조건으로 띄워 잰다.
+# 실행은 run.sh로 한다(비밀값을 만들어 넘긴다). 방법과 결과는 README.md.
+#
+# 왜 local 프로파일인가: 수백 명의 로그인 사용자가 필요한데 구글 로그인으로는 만들 수 없다. local 프로파일의
+# /api/dev/login이 닉네임만으로 토큰을 준다. 이 통로는 인증 없이 토큰을 주므로 포트를 127.0.0.1에만 묶는다.
+name: earth-perf
+
+services:
+  postgres:
+    image: postgis/postgis:17-3.5-alpine
+    environment:
+      # 측정이 끝나면 지우는 일회용 DB다. 외부에 포트를 열지 않는다.
+      POSTGRES_DB: earth
+      POSTGRES_USER: earth
+      POSTGRES_PASSWORD: loadtest
+    # 서버 쪽(백엔드·DB·Redis)은 0·1번 코어, 부하 발생기(k6)는 2·3번 코어. 같은 장비에서 재므로 나누지 않으면
+    # k6가 메시지를 읽느라 쓰는 CPU가 서버의 지연으로 잡힌다(나누기 전 측정에서 k6가 2.6코어를 썼다).
+    cpuset: "0,1"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U earth -d earth"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    cpuset: "0,1"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    # 운영과 같은 이미지. EARTH_IMAGE_TAG로 특정 커밋 이미지(sha-...)를 고를 수 있다.
+    image: ${EARTH_BACKEND_IMAGE:-ghcr.io/jhinslog/earth-backend}:${EARTH_IMAGE_TAG:-latest}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/earth
+      DB_USERNAME: earth
+      DB_PASSWORD: loadtest
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_PROFILES_ACTIVE: local
+      # 폴백을 두지 않는다. run.sh가 실행마다 무작위로 만들어 넘긴다.
+      JWT_SECRET: ${JWT_SECRET:?run.sh로 실행하세요}
+      # 구글 로그인은 쓰지 않는다. 빈 값이면 OAuth 설정이 기동을 막아 자리만 채운다(실제 클라이언트가 아니다).
+      GOOGLE_CLIENT_ID: loadtest-unused
+      GOOGLE_CLIENT_SECRET: loadtest-unused
+      # local 프로파일은 SQL을 모두 찍는다. 측정에서는 로그 출력이 병목이 되므로 끈다.
+      SPRING_JPA_PROPERTIES_HIBERNATE_SHOW_SQL: "false"
+      SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "false"
+      # 외부 수집은 끈다. 측정 중 외부 API를 부르지 않고, 결과가 외부 응답 속도에 흔들리지 않게 한다.
+      EARTH_INCIDENTS_SEOUL_ENABLED: "false"
+      EARTH_QUAKES_KMA_ENABLED: "false"
+      EARTH_QUAKES_USGS_ENABLED: "false"
+      EARTH_EVENTS_PARIS_ENABLED: "false"
+      EARTH_VOLCANOES_ENABLED: "false"
+      EARTH_SKI_ENABLED: "false"
+      EARTH_CLOUDS_ENABLED: "false"
+      # 등록 한도(시간당 5개)는 그대로 두면 발행자 수만큼만 보낼 수 있다. 잠금·COUNT 검사 경로는 그대로 지나간다.
+      EARTH_FLARE_MAXPERHOUR: "1000000"
+      # 운영 compose와 같은 값.
+      JAVA_OPTS: -XX:MaxRAMPercentage=65
+    ports:
+      - "127.0.0.1:18080:8080"
+      # 측정 중 수치(/actuator/prometheus)를 읽는다.
+      - "127.0.0.1:18081:8081"
+    # 운영과 같은 메모리 상한. CPU는 위 postgres 주석처럼 0·1번 코어로 나눈다(운영은 4코어를 같이 쓴다).
+    mem_limit: 1536m
+    cpuset: "0,1"
+
+  # ── 측정 화면 ─────────────────────────────────────────────────────────────
+  # 백엔드 수치는 긁고(5초), k6 수치는 k6가 밀어 넣는다(remote write). 둘을 같은 시간축에서 본다.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=90d
+      - --storage.tsdb.retention.size=1GB
+      - --web.enable-remote-write-receiver
+      # k6 지연 히스토그램(run.sh 주석)을 받으려면 필요하다.
+      - --enable-feature=native-histograms
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    cpuset: "0,1"
+    mem_limit: 384m
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      # run.sh가 무작위로 만든 값(.grafana-admin-password). 폴백 없음 — 비면 Grafana 기본 비밀번호(admin)로 뜬다.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?run.sh로 실행하세요}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_SERVER_ROOT_URL: https://earth-perf.jhinslog.com
+      GF_SERVER_ENABLE_GZIP: "true"
+      # 첫 화면을 성능 테스트 개요로.
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/perf-overview.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      # 운영 서버 화면을 그대로 "서버 상세"로 쓴다. 원본은 하나만 둔다.
+      - ../monitoring/grafana/dashboards/earth-backend.json:/etc/grafana/dashboards-server/earth-backend.json:ro
+      - grafana_data:/var/lib/grafana
+    # 운영 Grafana와 같은 이중 관문. 바깥에서는 Cloudflare Tunnel(earth-perf.jhinslog.com)로만 들어오고, 그 앞의
+    # Cloudflare Access가 허용한 메일 주소만 통과시킨다. Grafana 로그인은 그 뒤의 두 번째 관문이다.
+    ports:
+      - "127.0.0.1:13000:3000"
+    cpuset: "2,3"
+    mem_limit: 256m
+
+volumes:
+  prometheus_data:
+  grafana_data:

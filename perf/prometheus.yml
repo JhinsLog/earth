@@ -1,0 +1,13 @@
+# 성능 테스트 스택의 수집 설정. 운영 수집(monitoring/prometheus.yml)과 따로다.
+global:
+  # 측정 한 번이 1~2분이라 운영(15초)보다 촘촘하게 긁는다.
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # 운영 대시보드(earth-backend.json)를 그대로 "서버 상세"로 쓰려고 job 이름을 운영과 같게 둔다.
+  - job_name: earth-backend
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['backend:8081']
+# k6 수치는 긁지 않고 k6가 밀어 넣는다(remote write). 측정 한 번이 끝나면 k6가 사라지므로 긁을 대상이 없다.
